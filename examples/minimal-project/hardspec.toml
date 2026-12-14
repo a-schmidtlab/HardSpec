@@ -1,0 +1,30 @@
+# HardSpec configuration of the example project. All keys are optional;
+# omitted keys use the defaults of tools/hardspec_check.py.
+
+[project]
+name = "SP-1 sensor pod (fictional example)"
+
+[prefixes]
+requirement = "REQ"
+verification = "VER"
+decision = "ADR"
+interface = "IF"
+
+[paths]
+requirements = "requirements.md"
+verification = "verification-plan.md"
+decisions = "decisions"
+interfaces = "interfaces"
+interfaces_index = "interfaces/README.md"
+functions = "docs/function-structure.md"
+
+[values]
+levels = ["S", "SS", "C"]
+confidence = ["measured", "model", "datasheet", "assumption", "decided", "open"]
+open_status = ["open"]
+adr_status = ["proposed", "accepted", "superseded", "rejected", "deprecated"]
+adr_superseded = ["superseded"]
+
+[interfaces]
+version_field = ["Version"]
+history_heading = ["Change history"]

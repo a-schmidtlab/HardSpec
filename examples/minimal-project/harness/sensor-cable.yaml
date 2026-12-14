@@ -1,0 +1,28 @@
+# Single source of the cable pinout (IF-02 2.0, ADR-002). WireViz format.
+# Generate images and BOM with:  wireviz harness/sensor-cable.yaml
+# Interface documents refer to this file and do not repeat contact numbers.
+
+connectors:
+  J1:
+    type: PCB terminal block, 4 poles, pitch 3.5 mm
+    pins: [1, 2, 3, 4]
+    pinlabels: [+5V, GND, RS485_A, RS485_B]
+  HOST:
+    type: host logger terminal (outside the pod)
+    pins: [1, 2, 3, 4]
+    pinlabels: [+5V, GND, RS485_A, RS485_B]
+
+cables:
+  W1:
+    gauge: 0.25 mm2
+    length: 1
+    color_code: DIN
+    wirecount: 4
+    shield: false
+    notes: "Ø 5.0 ± 0.3 mm, PUR jacket; through cable gland M12 x 1.5"
+
+connections:
+  -
+    - J1: [1-4]
+    - W1: [1-4]
+    - HOST: [1-4]

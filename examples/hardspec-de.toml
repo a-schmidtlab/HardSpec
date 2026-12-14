@@ -1,0 +1,43 @@
+# HardSpec configuration for a German-language project.
+# German projects use A (Anforderung), P (Prüfung), O (offener Punkt); see docs/ids-and-traceability.md.
+# Usage: python3 tools/hardspec_check.py <project> --config examples/hardspec-de.toml
+
+[prefixes]
+requirement = "A"
+verification = "P"
+decision = "ADR"
+interface = "IF"
+
+[paths]
+requirements = "anforderungen.md"
+verification = "pruefplan.md"
+decisions = "entscheidungen"
+interfaces = "schnittstellen"
+interfaces_index = "schnittstellen/README.md"
+functions = "doku/funktionsstruktur.md"
+
+[columns]
+req_id = ["ID"]
+req_level = ["Ebene"]
+req_parent = ["übergeordnet", "Eltern-ID"]
+req_confidence = ["Sicherheitsgrad"]
+req_verification = ["Prüf-ID"]
+req_status = ["Status"]
+ver_id = ["Prüf-ID"]
+ver_requirements = ["Geprüfte A-IDs", "Anforderungen"]
+index_id = ["ID"]
+index_version = ["Version"]
+
+[values]
+levels = ["S", "T", "B"]        # System, Teilsystem, Bauteil
+top_level = "S"
+confidence = ["gemessen", "Modell", "Datenblatt", "Annahme", "entschieden", "offen"]
+open_status = ["offen"]
+no_parent = ["", "-", "–", "—", "keine"]
+external_prefixes = ["HW:"]
+adr_status = ["vorgeschlagen", "entschieden", "ersetzt", "verworfen"]
+adr_superseded = ["ersetzt"]
+
+[interfaces]
+version_field = ["Version"]
+history_heading = ["Änderungshistorie"]
