@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="HardSpec: a lean, text-based method for hardware development, based on the VDI guidelines and systems engineering.">
+<title>HardSpec</title>
+<style>
+body {
+    background-color: white;
+    color: black;
+    font-family: "Times New Roman", Times, serif;
+}
+a {
+    color: blue;
+    text-decoration: none;
+}
+table {
+    border-collapse: collapse;
+    color: black;
+}
+td, th {
+    border: 1px solid black;
+    padding: 5px;
+    vertical-align: top;
+}
+h2 {
+    margin-top: 20px;
+}
+figure {
+    margin: 30px 0;
+    max-width: 760px;
+    text-align: center;
+}
+figure.tall {
+    max-width: 640px;
+}
+figure.xtall {
+    max-width: 460px;
+}
+svg.drawing {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+figcaption {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 8px;
+}
+p, ul, ol, pre {
+    max-width: 800px;
+}
+p, li {
+    line-height: 1.35;
+}
+h3 {
+    margin-top: 28px;
+}
+pre {
+    border: 1px solid black;
+    padding: 8px;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+@media (max-width: 600px) {
+    table {
+        font-size: 85%;
+    }
+    td, th {
+        padding: 3px;
+        overflow-wrap: anywhere;
+    }
+}
+</style>
+</head>
+<body>
+<h1>HardSpec</h1>
+<h2>(Spec-Driven Development for Hardware)</h2>
+
+<p><b>GitHub:</b> <a href="https://github.com/a-schmidtlab/HardSpec">https://github.com/a-schmidtlab/HardSpec</a><br>
+Method, templates, agent skill, consistency checker and a complete example. Free to use under the MIT license.</p>
+
+<p><em>Overview</em></p>
+
+<p>
+<a href="#description">What HardSpec Is</a> |
+<a href="#se">Systems Engineering</a> |
+<a href="#vdi">VDI Guidelines</a> |
+<a href="#vmodel">V-Model</a> |
+<a href="#rules">Rules</a> |
+<a href="#files">Files and Links</a> |
+<a href="#example">Example</a> |
+<a href="#change">Design Change</a> |
+<a href="#gates">Gates</a> |
+<a href="#agents">AI Agents</a> |
+<a href="#checker">Checker</a> |
+<a href="#start">Quick Start</a> |
+<a href="#numerals">Reference Numerals</a> |
+<a href="#sources">Sources</a> |
+<a href="#license">License</a>
+</p>
+
+<h2 id="description">What HardSpec Is</h2>
+<p>
+Why is this wall 3.5&nbsp;mm thick? Which test showed that the seal works? Who changed the material, and on what evidence? The design itself is usually well kept in CAD files and schematics. The reasons behind it sit in e-mails, meeting notes and people's memory, and they are lost first.
+</p>
+<p>
+HardSpec keeps the reasons next to the design. Requirements, decisions, interfaces, test plans and test reports are plain text files in the same Git repository as the CAD models and schematics. Fixed IDs connect them, and a script checks the connections.
+</p>
+<p>
+It is a lean way of working for small teams that develop mechanics, electronics or both, with or without an AI assistant. It is not a new theory. It selects proven ideas from German design methodology and from systems engineering and reduces them to a few files, eleven rules and one script. It grew out of a real project: an underwater camera housing with a moving axis, a cable harness and a custom circuit board.
+</p>
+
+<h2 id="se">Background: Systems Engineering</h2>
+<p>
+A camera housing must be watertight. That one sentence touches the housing, the seal, the cable entry, the assembly instructions and the test rig. Each part can be fine on its own and the product can still leak. Systems engineering deals with this problem: how to keep the whole consistent when several disciplines work on the parts.
+</p>
+<p>
+The term was in use at Bell Telephone Laboratories by 1950. The first textbook followed in 1957, and in 1969 the US Department of Defense published its first systems engineering standard, MIL-STD-499. Today the reference is the international standard ISO/IEC/IEEE 15288, first published in 2002. The International Council on Systems Engineering (INCOSE) explains in its handbook how to apply it (see <a href="#fig1">FIG.&nbsp;1</a>).
+</p>
+
+<figure id="fig1">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 485" role="img" aria-label="Timeline of systems engineering and of the VDI guidelines from 1950 to 2023"><defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9Z"/></marker><pattern id="sr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#000" stroke-width="1.3"/></pattern><pattern id="sl" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V8" stroke="#000" stroke-width="1.3"/></pattern></defs><path d="M46.8 260H963.1999999999999" fill="none" stroke="#000" stroke-width="2.4" marker-end="url(#pf)"/><path d="M70.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="70" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1950</text><path d="M186.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="186" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1960</text><path d="M302.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="302" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1970</text><path d="M418.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="418" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1980</text><path d="M534.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="534" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1990</text><path d="M650.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="650" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2000</text><path d="M766.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="766" y="284" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2010</text><path d="M882.0 254v12" fill="none" stroke="#000" stroke-width="1.4"/><text x="20" y="34" text-anchor="start" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">SYSTEMS ENGINEERING</text><text x="20" y="470" text-anchor="start" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">GERMAN DESIGN METHODOLOGY</text><circle cx="70" cy="260" r="5"/><path d="M70 255V114" fill="none" stroke="#000" stroke-width="1.1"/><text x="62" y="90" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif">1950 Bell Labs</text><text x="62" y="106.25" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif">uses the term</text><circle cx="151.2" cy="260" r="5"/><path d="M151.2 255V184" fill="none" stroke="#000" stroke-width="1.1"/><text x="151.2" y="160" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1957 first</text><text x="151.2" y="176.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">textbook</text><circle cx="290.4" cy="260" r="5"/><path d="M290.4 255V114" fill="none" stroke="#000" stroke-width="1.1"/><text x="290.4" y="90" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1969</text><text x="290.4" y="106.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">MIL-STD-499</text><circle cx="545.6" cy="260" r="5"/><path d="M545.6 255V114" fill="none" stroke="#000" stroke-width="1.1"/><text x="545.6" y="90" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1991 the “Vee”</text><text x="545.6" y="106.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">(Forsberg, Mooz)</text><circle cx="592" cy="260" r="5"/><path d="M592 255V184" fill="none" stroke="#000" stroke-width="1.1"/><text x="592" y="160" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1995</text><text x="592" y="176.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">INCOSE</text><circle cx="673.2" cy="260" r="5"/><path d="M673.2 255V84" fill="none" stroke="#000" stroke-width="1.1"/><text x="673.2" y="60" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2002</text><text x="673.2" y="76.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">ISO/IEC 15288</text><circle cx="916.8" cy="260" r="5"/><path d="M916.8 255V114" fill="none" stroke="#000" stroke-width="1.1"/><text x="916.8" y="90" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2023 current</text><text x="916.8" y="106.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">edition of 15288</text><circle cx="116.4" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M116.4 265V316" fill="none" stroke="#000" stroke-width="1.1"/><text x="116.4" y="330" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1954 Kesselring:</text><text x="116.4" y="346.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">guide to invention</text><circle cx="244" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M244 265V386" fill="none" stroke="#000" stroke-width="1.1"/><text x="244" y="400" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1965 Hansen: design</text><text x="244" y="416.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">systematics</text><circle cx="336.8" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M336.8 265V316" fill="none" stroke="#000" stroke-width="1.1"/><text x="336.8" y="330" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1973</text><text x="336.8" y="346.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">VDI 2222</text><circle cx="487.6" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M487.6 265V386" fill="none" stroke="#000" stroke-width="1.1"/><text x="487.6" y="400" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1986</text><text x="487.6" y="416.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">VDI 2221</text><circle cx="568.8" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M568.8 265V316" fill="none" stroke="#000" stroke-width="1.1"/><text x="568.8" y="330" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1993 VDI 2221</text><text x="568.8" y="346.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">revised</text><circle cx="696.4" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M696.4 265V386" fill="none" stroke="#000" stroke-width="1.1"/><text x="696.4" y="400" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2004</text><text x="696.4" y="416.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">VDI 2206</text><circle cx="870.4" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M870.4 265V316" fill="none" stroke="#000" stroke-width="1.1"/><text x="878.4" y="330" text-anchor="end" font-size="13" font-family="Arial, Helvetica, sans-serif">2019 VDI 2221</text><text x="878.4" y="346.25" text-anchor="end" font-size="13" font-family="Arial, Helvetica, sans-serif">in two parts</text><circle cx="893.6" cy="260" r="5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M893.6 265V386" fill="none" stroke="#000" stroke-width="1.1"/><text x="893.6" y="400" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2021</text><text x="893.6" y="416.25" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">VDI/VDE 2206</text></svg>
+<figcaption>FIG. 1</figcaption>
+</figure>
+
+<p>ISO/IEC/IEEE 15288 describes the processes over the whole life of a system, from the first need to disposal. HardSpec uses only a small part of them:</p>
+<table>
+<tr><th>Process</th><th>Question</th><th>In HardSpec</th></tr>
+<tr><td>Requirements definition</td><td>What must the product do, and how well?</td><td><code>requirements.md</code></td></tr>
+<tr><td>Architecture definition</td><td>Which parts does it have, and where do they meet?</td><td>Subsystems, interface documents</td></tr>
+<tr><td>Verification</td><td>Does the product meet its specification?</td><td>Verification plan, test reports</td></tr>
+<tr><td>Validation</td><td>Does it serve its purpose in real use?</td><td>System tests in the same plan</td></tr>
+<tr><td>Decision management</td><td>Why was it done this way?</td><td>Decision records (ADR)</td></tr>
+<tr><td>Configuration management</td><td>Which versions belong together?</td><td>Git, tags at the gates</td></tr>
+</table>
+<p>
+Verification and validation are easily confused. Verification asks whether the product was built right. Validation asks whether the right product was built. A housing can pass every pressure test and still be useless because the diver cannot open it with gloves.
+</p>
+<p>
+From the systems engineering handbooks, HardSpec also takes the care for interfaces and the technical reviews at fixed points. It does not try to cover the full standard.
+</p>
+
+<h2 id="vdi">Background: The VDI Guidelines</h2>
+<p>
+The VDI, the Association of German Engineers, was founded in 1856. Its guidelines (<em>VDI-Richtlinien</em>) describe good engineering practice. Committees of volunteers write them. Each draft is published, and anyone may comment on it before the final version appears. The VDI sees them as generally acknowledged rules of technology. They are recommendations, not laws, and the VDI states plainly that using a guideline relieves no one of the responsibility for their own actions.
+</p>
+
+<h3>From Invention to Method</h3>
+<p>
+In 1954, the engineer Fritz Kesselring wrote down how he made his inventions: study the literature, drop old prejudices, note every idea at once, take breaks. It was advice for a single inventor. In 1965, Friedrich Hansen published a systematic procedure based on work at Carl Zeiss Jena. The VDI committee for design methodology, chaired by Kesselring, built on both and published VDI&nbsp;2222 in 1973. It was meant to work for any product, from precision mechanics to electrical engineering.
+</p>
+<p>
+The central idea has remained: do not jump to the first solution. First clarify the task. Then describe what the product must <em>do</em>, in words such as “seal lid joint” or “hold circuit board”, without naming a part. Only then look for principles that fulfil each function, compare them and choose.
+</p>
+
+<h3>VDI 2221: The General Model</h3>
+<p>
+VDI&nbsp;2221 extended this to the development of technical products in general. The 1993 edition became known for its chart with seven stages, each with a defined result. <a href="#fig2">FIG.&nbsp;2</a> shows them together with the place where the result is found in a HardSpec project.
+</p>
+
+<figure id="fig2">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 625" role="img" aria-label="The seven stages of VDI 2221 of 1993, their results and the matching HardSpec files"><text x="240" y="30" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">STAGE</text><text x="560" y="30" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">RESULT</text><text x="840" y="30" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">IN HARDSPEC</text><rect x="110" y="48" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="72.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">CLARIFY AND DEFINE</text><text x="240" y="88.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">THE TASK</text><text x="92" y="82" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">1</text><path d="M372 76H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 54H672L656 98H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="81" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">SPECIFICATION</text><path d="M668 76H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="48" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="80.86" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">requirements.md</text><path d="M240 106V130" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="132" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="156.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">DETERMINE FUNCTIONS</text><text x="240" y="172.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">AND THEIR STRUCTURE</text><text x="92" y="166" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">2</text><path d="M372 160H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 138H672L656 182H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="165" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">FUNCTION STRUCTURES</text><path d="M668 160H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="132" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="164.86" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">docs/function-structure.md</text><path d="M240 190V214" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="216" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="240.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">SEARCH FOR SOLUTION</text><text x="240" y="256.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">PRINCIPLES</text><text x="92" y="250" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">3</text><path d="M372 244H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 222H672L656 266H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="249" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">PRINCIPAL SOLUTIONS</text><path d="M668 244H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="216" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="248.86" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">decisions/ (options)</text><path d="M240 274V298" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="300" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="324.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">DIVIDE INTO</text><text x="240" y="340.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">REALIZABLE MODULES</text><text x="92" y="334" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">4</text><path d="M372 328H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 306H672L656 350H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="333" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">MODULE STRUCTURES</text><path d="M668 328H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="300" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="324.423" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">subsystems, N² matrix,</text><text x="845" y="341.298" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">interfaces/</text><path d="M240 358V382" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="384" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="408.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">DEVELOP LAYOUT</text><text x="240" y="424.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">OF KEY MODULES</text><text x="92" y="418" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">5</text><path d="M372 412H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 390H672L656 434H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="417" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">PRELIMINARY LAYOUTS</text><path d="M668 412H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="384" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="408.423" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">CAD and schematic,</text><text x="845" y="425.298" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">frozen at gate G2</text><path d="M240 442V466" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="468" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="492.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">COMPLETE</text><text x="240" y="508.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">OVERALL LAYOUT</text><text x="92" y="502" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">6</text><path d="M372 496H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 474H672L656 518H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="501" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">DEFINITIVE LAYOUTS</text><path d="M668 496H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="468" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="492.423" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">design and BOM,</text><text x="845" y="509.298" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">frozen at gate G3</text><path d="M240 526V550" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="110" y="552" width="260" height="56" fill="#fff" stroke="#000" stroke-width="2"/><text x="240" y="576.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">PREPARE PRODUCTION AND</text><text x="240" y="592.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">OPERATING INSTRUCTIONS</text><text x="92" y="586" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif">7</text><path d="M372 580H456" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#pf)"/><path d="M472 558H672L656 602H456Z" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="564" y="585" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">PRODUCT DOCUMENTS</text><path d="M668 580H728" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#pf)"/><rect x="730" y="552" width="230" height="56" fill="#fff" stroke="#000" stroke-width="1.4" stroke-dasharray="9 6"/><text x="845" y="576.423" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">bom/, assembly/,</text><text x="845" y="593.298" text-anchor="middle" font-size="13.5" font-family="Arial, Helvetica, sans-serif">manuals</text><path d="M42 60V594" fill="none" stroke="#000" stroke-width="2" marker-end="url(#pf)" marker-start="url(#pf)"/><g transform="rotate(-90 28 327)"><text x="28" y="331" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">ITERATE FORWARDS AND BACKWARDS</text></g></svg>
+<figcaption>FIG. 2</figcaption>
+</figure>
+
+<p>
+The chart is often read as a fixed sequence. It was not meant that way: even in 1993, a note beside the stages asked the designer to go back and forth between them and to keep adapting the requirements. The 2019 edition goes further. Part&nbsp;1 describes activities and their results instead of a rigid order. Part&nbsp;2 shows how a company derives its own process from them, with examples from car makers to a student project.
+</p>
+<p>
+HardSpec is such a derived process, for one person or a small team. Work may jump back and forth. The IDs hold it together, not the order of the phases.
+</p>
+
+<h3>The Guidelines at a Glance</h3>
+<table>
+<tr><th>Guideline</th><th>Subject</th><th>What HardSpec takes from it</th></tr>
+<tr><td>VDI 2221 Part 1 (2019)</td><td>Model of product design</td><td>List of requirements, functions as verb and noun, division into modules</td></tr>
+<tr><td>VDI 2221 Part 2 (2019)</td><td>Adapting the process to the context</td><td>Project rules and variants for mechanics, circuit boards, cables and firmware</td></tr>
+<tr><td>VDI/VDE 2206 (2021)</td><td>Mechatronic and cyber-physical systems</td><td>V-model: verify at the level where it was specified</td></tr>
+<tr><td>VDI 2222 Part 1 (1997)</td><td>Developing solution principles</td><td>Record rejected principles too, in the decision records</td></tr>
+<tr><td>VDI 2223 (2004)</td><td>Embodiment design</td><td>Check fit, strength, manufacture and assembly after every change to the model</td></tr>
+<tr><td>VDI 2225 Part 3 (1998)</td><td>Technical and economic evaluation</td><td>A table of options in every decision record</td></tr>
+</table>
+
+<h3>Two Traditions, One Purpose</h3>
+<p>
+Design methodology comes from the drawing board. It asks: how do I find a good solution? Systems engineering comes from large projects with many participants. It asks: how do all the parts stay consistent? A small hardware project needs both answers. HardSpec uses the first for the way to the solution, and the second for everything that has to stay true afterwards.
+</p>
+
+<h2 id="vmodel">The V-Model</h2>
+<p>
+Both traditions meet in the V-model. In systems engineering, Kevin Forsberg and Harold Mooz presented it in 1991 as the “Vee”. VDI&nbsp;2206 brought it to mechatronics in 2004, and the 2021 edition revised it thoroughly for networked products.
+</p>
+<p>
+The left side goes down from the whole to the detail, the right side comes back up (see <a href="#fig3">FIG.&nbsp;3</a>). What matters are the horizontal lines (18): everything specified on the left is checked on the right, at the same level. HardSpec uses three levels:
+</p>
+<ul>
+    <li><b>System (10):</b> what the whole product does for its users. Example: dry at 2&nbsp;m depth for 72&nbsp;hours. Checked with the finished product (20).</li>
+    <li><b>Subsystem (12):</b> what one assembly must do. Example: the lid seal is compressed by 20 to 30%. Checked on the assembly (22).</li>
+    <li><b>Component (14):</b> a dimension, a material, a purchased part. Example: groove depth 1.85&nbsp;±&nbsp;0.05&nbsp;mm. Checked in the model or on the part (24).</li>
+</ul>
+
+<figure id="fig3">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 595" role="img" aria-label="V-model with three requirement levels, verification at the same level and five gates"><rect x="40" y="60" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="150" y="88.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">SYSTEM (S)</text><text x="150" y="105.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">REQ-NN</text><rect x="740" y="60" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="850" y="97.04" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">SYSTEM TEST</text><path d="M264 92H736" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#pf)" marker-start="url(#pf)"/><rect x="456" y="78" width="88" height="28" fill="#fff"/><text x="500" y="97" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">VER-NN</text><rect x="120" y="210" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="230" y="238.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">SUBSYSTEM (SS)</text><text x="230" y="255.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">REQ-NN.m</text><rect x="660" y="210" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="770" y="247.04" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">INTEGRATION TEST</text><path d="M344 242H656" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#pf)" marker-start="url(#pf)"/><rect x="456" y="228" width="88" height="28" fill="#fff"/><text x="500" y="247" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">VER-NN</text><rect x="200" y="360" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="310" y="388.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">COMPONENT (C)</text><text x="310" y="405.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">REQ-NN.m.k</text><rect x="580" y="360" width="220" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="690" y="397.04" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">COMPONENT CHECK</text><path d="M424 392H576" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#pf)" marker-start="url(#pf)"/><rect x="456" y="378" width="88" height="28" fill="#fff"/><text x="500" y="397" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">VER-NN</text><rect x="370" y="510" width="260" height="64" fill="#fff" stroke="#000" stroke-width="2"/><text x="500" y="547.04" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">DESIGN AND BUILD</text><path d="M165 126L215 208" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M785 206L835 128" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M245 276L295 358" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M705 356L755 278" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M330 426L420 508" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M580 506L670 428" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M190 140L217 167L190 194L163 167Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="190" y="172.4" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">G1</text><path d="M270 290L297 317L270 344L243 317Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="270" y="322.4" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">G2</text><path d="M375 440L402 467L375 494L348 467Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="375" y="472.4" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">G3</text><path d="M625 440L652 467L625 494L598 467Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="625" y="472.4" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">G4</text><path d="M850 6L874 30L850 54L826 30Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="850" y="35.4" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">G5</text><text x="60" y="30" text-anchor="start" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">SPECIFICATION</text><text x="700" y="30" text-anchor="start" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="bold">VERIFICATION</text><path d="M24 160Q30 140 48 126" fill="none" stroke="#000" stroke-width="1.3"/><text x="22" y="178" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">10</text><path d="M103 310Q110 290 126 276" fill="none" stroke="#000" stroke-width="1.3"/><text x="100" y="328" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">12</text><path d="M183 460Q190 440 206 426" fill="none" stroke="#000" stroke-width="1.3"/><text x="180" y="478" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">14</text><path d="M666 572Q652 562 632 552" fill="none" stroke="#000" stroke-width="1.3"/><text x="680" y="580" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">16</text><path d="M822 434Q812 424 802 412" fill="none" stroke="#000" stroke-width="1.3"/><text x="836" y="440" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">24</text><path d="M902 284Q892 274 882 262" fill="none" stroke="#000" stroke-width="1.3"/><text x="916" y="290" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">22</text><path d="M976 134Q970 126 956 118" fill="none" stroke="#000" stroke-width="1.3"/><text x="985" y="150" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">20</text><path d="M542 142Q530 132 516 104" fill="none" stroke="#000" stroke-width="1.3"/><text x="555" y="150" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">18</text></svg>
+<figcaption>FIG. 3</figcaption>
+</figure>
+
+<h2 id="rules">Rules</h2>
+<ol>
+    <li><b>Specification before design.</b> Every design change refers to a requirement or a decision. If there is none, write it first.</li>
+    <li><b>Evidence, not opinion.</b> A requirement is met when its test has passed and the result is written down.</li>
+    <li><b>Links in both directions.</b> Every requirement names its test, and every test names its requirements.</li>
+    <li><b>No number without a source.</b> If two sources disagree, both values are written down.</li>
+    <li><b>Decisions are recorded on the same day and never rewritten.</b> A new decision replaces the old one, and both stay readable.</li>
+    <li><b>Interfaces have two sides and a version.</b> A change on one side is checked on the other.</li>
+    <li><b>Plain text in Git, next to the design.</b> Generated files are never edited by hand.</li>
+    <li><b>Gates freeze a consistent state.</b> Tests are never relaxed in the same step as the design they are meant to check.</li>
+    <li><b>Checking and simulation are part of designing.</b> The key figures are compared after every change to the model.</li>
+    <li><b>Humans decide, agents prepare.</b></li>
+    <li><b>Small and sufficient.</b> A file that carries no number, no allocation and no check is left out.</li>
+</ol>
+
+<h3>How Far Can a Number Be Trusted?</h3>
+<p>
+A measured friction coefficient and a guessed one look the same in a table. Suppose a calculation uses 0.6, and nobody remembers that it was a guess. On wet tiles the real value is 0.3, and half the margin is gone. So every number in HardSpec carries one of six labels:
+</p>
+<table>
+<tr><th>Label</th><th>Meaning</th></tr>
+<tr><td>measured</td><td>measured on the device or observed in operation</td></tr>
+<tr><td>model</td><td>from CAD, a calculation or a simulation</td></tr>
+<tr><td>datasheet</td><td>stated by the manufacturer</td></tr>
+<tr><td>assumption</td><td>a reasonable guess, not verified</td></tr>
+<tr><td>decided</td><td>set by the responsible person, with a decision record</td></tr>
+<tr><td>open</td><td>unknown, listed in the open points</td></tr>
+</table>
+<p>A margin calculated from assumptions is itself an assumption. The labels show where a test is needed before anything is ordered.</p>
+
+<h2 id="files">Files and Links</h2>
+<table>
+<tr><th>File</th><th>Content</th><th>ID</th></tr>
+<tr><td><code>requirements.md</code></td><td>What the product must do or be</td><td>REQ-NN</td></tr>
+<tr><td><code>verification-plan.md</code></td><td>How each requirement is checked</td><td>VER-NN</td></tr>
+<tr><td><code>tests/</code></td><td>Test reports with measurements</td><td>VER-NN and date</td></tr>
+<tr><td><code>decisions/</code></td><td>One file per decision: options, reasons, consequences</td><td>ADR-NNN</td></tr>
+<tr><td><code>interfaces/</code></td><td>What two subsystems have agreed on</td><td>IF-NN, version x.y</td></tr>
+<tr><td><code>docs/function-structure.md</code></td><td>Functions, subsystems, N² matrix</td><td>F-n.m</td></tr>
+<tr><td><code>docs/fmea.md</code></td><td>What can fail, and what is done about it</td><td>FM-NN</td></tr>
+<tr><td><code>open-points.md</code></td><td>What is still unknown, with owner and deadline</td><td>OP-NN</td></tr>
+</table>
+<p>
+The IDs turn the files into a network (see <a href="#fig4">FIG.&nbsp;4</a>). Starting from any dimension, you can find the requirement it serves, the test that proves it and the decision behind it. An ID is never reused and never renumbered, because it also appears in commits and reports.
+</p>
+<p>
+Two names need explaining. An <b>ADR</b>, an architecture decision record, is a short text format that Michael Nygard proposed for software in 2011. An <b>FMEA</b>, a failure modes and effects analysis, goes through the product and asks of each part: how can it fail, what happens then, and would we notice? IEC&nbsp;60812 describes the method.
+</p>
+
+<figure id="fig4">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-label="Links between functions, requirements, verifications, interfaces, decisions, FMEA and commits"><rect x="40" y="40" width="190" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="135" y="66.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">FUNCTION</text><text x="135" y="83.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">F-n.m</text><rect x="390" y="40" width="220" height="60" fill="#fff" stroke="#000" stroke-width="3"/><text x="500" y="66.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">REQUIREMENT</text><text x="500" y="83.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">REQ-NN</text><rect x="770" y="40" width="190" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="865" y="66.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">VERIFICATION</text><text x="865" y="83.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">VER-NN</text><rect x="770" y="200" width="190" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="865" y="226.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">TEST REPORT</text><text x="865" y="243.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">tests/</text><rect x="390" y="200" width="220" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="500" y="226.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">INTERFACE</text><text x="500" y="243.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">IF-NN vX.Y</text><rect x="40" y="200" width="190" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="135" y="226.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">DECISION</text><text x="135" y="243.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">ADR-NNN</text><rect x="40" y="360" width="190" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="135" y="386.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">FMEA</text><text x="135" y="403.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">FM-NN</text><rect x="390" y="360" width="220" height="60" fill="#fff" stroke="#000" stroke-width="2"/><text x="500" y="386.29" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">COMMIT</text><text x="500" y="403.79" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif">GIT</text><path d="M232 70H388" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="310" y="60" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">allocated to</text><path d="M612 70H768" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)" marker-start="url(#pf)"/><text x="690" y="60" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">verified by</text><path d="M865 102V198" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="875" y="155" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif">evidence</text><path d="M470 102V198" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="480" y="155" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif">specifies</text><path d="M190 198L388 92" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="252" y="140" text-anchor="end" font-size="13" font-family="Arial, Helvetica, sans-serif">sets or changes</text><path d="M232 230H388" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="310" y="222" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">changes</text><path d="M135 358V262" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="125" y="316" text-anchor="end" font-size="13" font-family="Arial, Helvetica, sans-serif">action</text><path d="M135 422V446H984V70H962" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#pf)"/><text x="560" y="440" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">action</text><path d="M612 390H660V88H612" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="670" y="300" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif">references</text><path d="M388 375L232 262" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="300" y="345" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">references</text></svg>
+<figcaption>FIG. 4</figcaption>
+</figure>
+
+<h2 id="example">Example: A Sensor Pod</h2>
+<p>
+The repository contains a complete small project, a fictional sensor pod (see <a href="#fig5">FIG.&nbsp;5</a>). A circuit board (36) sits in a sealed enclosure (30, 32) and is connected to a logger on the surface by one cable (42). The task: stay dry at 2&nbsp;m depth for 72&nbsp;hours.
+</p>
+
+<figure id="fig5">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 525" role="img" aria-label="Section through the fictional sensor pod with reference numerals and interfaces"><path d="M120 150H184V176L141 206V419H771V356H792V440H120ZM728 150H792V268H771V206L728 176Z" fill="url(#sr)" stroke="#000" stroke-width="2"/><rect x="140" y="150" width="24" height="17" fill="#fff" stroke="#000" stroke-width="1.4"/><ellipse cx="152" cy="158" rx="10.5" ry="9" fill="#000"/><rect x="748" y="150" width="24" height="17" fill="#fff" stroke="#000" stroke-width="1.4"/><ellipse cx="760" cy="158" rx="10.5" ry="9" fill="#000"/><rect x="120" y="118" width="672" height="32" fill="url(#sl)" stroke="#000" stroke-width="2"/><path d="M200 419V352H254V419Z" fill="url(#sr)" stroke="#000" stroke-width="1.6"/><rect x="216" y="352" width="22" height="36" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M221 352V382H233V352" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M212 326h30v12h-30Z" fill="#fff" stroke="#000" stroke-width="1.6"/><path d="M600 419V352H654V419Z" fill="url(#sr)" stroke="#000" stroke-width="1.6"/><rect x="616" y="352" width="22" height="36" fill="#fff" stroke="#000" stroke-width="1.4"/><path d="M621 352V382H633V352" fill="#fff" stroke="#000" stroke-width="1.2"/><path d="M612 326h30v12h-30Z" fill="#fff" stroke="#000" stroke-width="1.6"/><rect x="180" y="338" width="500" height="14" fill="#fff" stroke="#000" stroke-width="2"/><rect x="310" y="310" width="90" height="28" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="355" y="328.32" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif">SENSOR</text><rect x="440" y="318" width="64" height="20" fill="#fff" stroke="#000" stroke-width="1.6"/><rect x="530" y="284" width="56" height="54" fill="#fff" stroke="#000" stroke-width="1.8"/><text x="558" y="316" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">J1</text><path d="M756 276H794V348H756Z" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M793 264H830V360H793Z" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M793 288H830M793 336H830" stroke="#000" stroke-width="1.2"/><path d="M830 272H848Q868 280 868 297V327Q868 344 848 352H830Z" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M752 260H770V364H752Z" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M752 297H706M752 327H706M706 297V327" fill="none" stroke="#000" stroke-width="1.8"/><path d="M752 297H868M752 327H868" fill="none" stroke="#000" stroke-width="1.1" stroke-dasharray="6 4"/><path d="M706 301C650 301 640 292 586 292" fill="none" stroke="#000" stroke-width="1.3"/><path d="M706 308C650 308 640 304 586 304" fill="none" stroke="#000" stroke-width="1.3"/><path d="M706 315C650 315 640 316 586 316" fill="none" stroke="#000" stroke-width="1.3"/><path d="M706 322C650 322 640 328 586 328" fill="none" stroke="#000" stroke-width="1.3"/><path d="M868 297H960Q985 297 985 322V450M868 327H945Q955 327 955 337V450" fill="none" stroke="#000" stroke-width="1.8"/><rect x="880" y="452" width="170" height="56" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="9 6"/><text x="965" y="476.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">HOST LOGGER</text><text x="965" y="492.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">(EXTERNAL)</text><path d="M20 60Q45 50 70 60T120 60T170 60T220 60T270 60T320 60T370 60T420 60T470 60T520 60T570 60T620 60T670 60T720 60T770 60T820 60T870 60" fill="none" stroke="#000" stroke-width="1.4"/><text x="60" y="42" text-anchor="start" font-size="13" font-family="Arial, Helvetica, sans-serif" font-style="italic">WATER SURFACE</text><path d="M470 98Q462 104 450 117" fill="none" stroke="#000" stroke-width="1.3"/><text x="470" y="92" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">32</text><path d="M74 324Q90 320 119 322" fill="none" stroke="#000" stroke-width="1.3"/><text x="60" y="330" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">30</text><path d="M72 202Q100 180 141 162" fill="none" stroke="#000" stroke-width="1.3"/><text x="60" y="215" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">34</text><path d="M74 392Q120 370 180 348" fill="none" stroke="#000" stroke-width="1.3"/><text x="60" y="400" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">36</text><path d="M290 460Q270 420 252 400" fill="none" stroke="#000" stroke-width="1.3"/><text x="300" y="478" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">38</text><path d="M824 230Q816 244 812 263" fill="none" stroke="#000" stroke-width="1.3"/><text x="826" y="222" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">40</text><path d="M1018 246Q990 262 966 296" fill="none" stroke="#000" stroke-width="1.3"/><text x="1030" y="240" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">42</text><path d="M494 252Q520 262 534 283" fill="none" stroke="#000" stroke-width="1.3"/><text x="480" y="250" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif">44</text><rect x="594" y="486" width="64" height="26" rx="13" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="626" y="504" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" font-weight="bold">IF-01</text><path d="M626 486L626 421" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#pf)"/><rect x="608" y="222" width="64" height="26" rx="13" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="640" y="240" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" font-weight="bold">IF-02</text><path d="M625 247L584 286" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#pf)"/><rect x="898" y="186" width="64" height="26" rx="13" fill="#fff" stroke="#000" stroke-width="1.6"/><text x="930" y="204" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" font-weight="bold">OP-03</text><path d="M920 211L826 270" fill="none" stroke="#000" stroke-width="1.2" marker-end="url(#pf)"/></svg>
+<figcaption>FIG. 5</figcaption>
+</figure>
+
+<p><b>How a leak became a decision.</b> The files tell the story:</p>
+<ol>
+    <li><b>REQ-01.1</b> demands a lid seal with an O-ring (34), compressed by 20 to 30%.</li>
+    <li><b>ADR-001</b> chooses a 3D-printed enclosure made of PETG.</li>
+    <li><b>VER-02</b>, the vacuum test, fails on 10&nbsp;February. The pressure changes by 180&nbsp;mbar in 15&nbsp;minutes; 20 are allowed. Soapy water shows the leak along the printed layers.</li>
+    <li><b>ADR-003</b> compares three options: seal the groove with epoxy, mill the enclosure from polycarbonate, or mill it from aluminium. Polycarbonate is chosen. ADR-001 stays in the folder, marked as superseded.</li>
+    <li><b>VER-02</b> is repeated on 12&nbsp;March: 10&nbsp;mbar, passed.</li>
+</ol>
+<p>A year later, anyone who asks why the enclosure is not simply printed will find the answer, with the measurement.</p>
+<p>
+<b>Where the parts meet.</b> The N² matrix lists every subsystem once as a row and once as a column, here without the external logger. Each cell names the interface between the two. An empty cell means they do not touch:
+</p>
+<table>
+<tr><th></th><th>Enclosure</th><th>Cable</th><th>Circuit board</th></tr>
+<tr><th>Enclosure</th><td>–</td><td>OP-03</td><td>IF-01</td></tr>
+<tr><th>Cable</th><td>OP-03</td><td>–</td><td>IF-02</td></tr>
+<tr><th>Circuit board</th><td>IF-01</td><td>IF-02</td><td>–</td></tr>
+</table>
+<p>
+The matrix reveals a gap. The enclosure and the cable meet at the cable gland (40), but no document yet states that its clamping range covers the tolerance of the cable. That is why the cell holds an open point instead of an interface, and the design review passed only on the condition that the gap is closed before anything is ordered.
+</p>
+
+<h2 id="change">A Design Change, Step by Step</h2>
+<p>
+Most of the work is not a big review but a small change. It always follows the same cycle (see <a href="#fig6">FIG.&nbsp;6</a>). The last step puts the IDs into the commit message, so the history of the design explains itself.
+</p>
+
+<figure id="fig6">
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-label="The daily change cycle from the reason to the commit"><rect x="20" y="40" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="125" y="67.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">1  NAME THE REASON</text><text x="125" y="83.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">REQ ID OR ADR</text><path d="M232 71H266" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="268" y="40" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="373" y="67.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">2  FIND THE INTERFACES</text><text x="373" y="83.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">TOUCHED (N² MATRIX)</text><path d="M480 71H514" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="516" y="40" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="621" y="67.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">3  SAVE</text><text x="621" y="83.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">KEY FIGURES</text><path d="M728 71H762" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="764" y="40" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="869" y="67.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">4  CHANGE</text><text x="869" y="83.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">SOURCES ONLY</text><path d="M869 104V168" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="764" y="170" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="869" y="197.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">5  RUN</text><text x="869" y="213.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">CHECK SCRIPTS</text><path d="M762 201H712" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><path d="M620 141L708 201L620 261L532 201Z" fill="#fff" stroke="#000" stroke-width="2"/><text x="620" y="198" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif">EXIT CODE 0?</text><text x="620" y="213" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif">FIGURES OK?</text><path d="M620 139V122H800V104" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#pf)"/><text x="700" y="116" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">NO</text><path d="M530 201H482" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><text x="508" y="192" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">YES</text><rect x="268" y="170" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="373" y="197.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">6  LOOK AT</text><text x="373" y="213.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">THE IMAGES</text><path d="M266 201H232" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="20" y="170" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="125" y="197.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">7  UPDATE INTERFACES</text><text x="125" y="213.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">AND THE OTHER SIDE</text><path d="M125 234V298" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="20" y="300" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="125" y="327.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">8  RUN</text><text x="125" y="343.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">hardspec_check.py</text><path d="M232 331H266" fill="none" stroke="#000" stroke-width="1.8" marker-end="url(#pf)"/><rect x="268" y="300" width="210" height="62" fill="#fff" stroke="#000" stroke-width="2"/><text x="373" y="327.555" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">9  COMMIT</text><text x="373" y="343.805" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif">WITH THE IDS</text></svg>
+<figcaption>FIG. 6</figcaption>
+</figure>
+
+<h2 id="gates">Gates</h2>
+<p>
+At a gate, work stops for a moment. All documents are frozen under a Git tag and checked against a list of questions. This follows the design reviews of systems engineering and the stage-gate process that Robert G. Cooper described for new products.
+</p>
+<table>
+<tr><th>Gate</th><th>Question</th></tr>
+<tr><td>G1 Concept</td><td>Is the solution right in principle? Are the key parts available?</td></tr>
+<tr><td>G2 Preliminary design</td><td>Do the main dimensions work? Does everything fit?</td></tr>
+<tr><td>G3 Critical design</td><td>Is the design ready to be manufactured and ordered?</td></tr>
+<tr><td>G4 Test readiness</td><td>Are the prototype and the test equipment ready?</td></tr>
+<tr><td>G5 Acceptance</td><td>Does the product meet all requirements?</td></tr>
+</table>
+<p>
+A gate may pass with conditions. Open points are not a failure; unrecorded open points are. Orders that cost money are released only by the responsible person.
+</p>
+
+<h2 id="agents">Working with AI Agents</h2>
+<p>
+An AI assistant changes a design quickly and confidently, and it can report success without evidence. But it also follows written rules, reads plain text and can run a check script after every change. HardSpec makes use of this:
+</p>
+<ul>
+    <li><b>The script decides.</b> Passed or failed comes from the result of a check or a recorded test, never from the agent's own assessment.</li>
+    <li><b>Precise briefs.</b> Every task names the IDs, dimensions with sources, the files that may be changed, and measurable criteria.</li>
+    <li><b>Look at the pictures.</b> Numbers do not show that a bracket is mirrored. Views are rendered and checked against a list of questions.</li>
+    <li><b>Independent review.</b> A second agent with a fresh start checks schematics and critical parts without knowing the designer's reasons.</li>
+    <li><b>People decide.</b> Agents prepare options with numbers. They do not accept risks, change requirements or place orders.</li>
+</ul>
+<p>
+The idea of agreeing on a specification before an assistant starts to work comes from <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, which does this for software. Hardware adds tests that are physical and slow, numbers of very different quality, and interfaces between mechanics, electronics and firmware.
+</p>
+
+<h2 id="checker">The Checker</h2>
+<p>
+<code>hardspec_check.py</code> finds broken links before a person has to. It reports, among other things, duplicate IDs, requirements without a test, tests without a requirement, missing decision records and interfaces without a version. It needs only Python and no further packages. This is part of its output for a project with deliberate errors:
+</p>
+<pre>ERROR requirements.md:9   [unknown-parent] REQ-02.1: parent REQ-09 does not exist
+ERROR requirements.md:10  [missing-verification] REQ-03: no verification ID and status is not open
+ERROR decisions/ADR-001-first.md  [adr-superseded] ADR-001: successor ADR-004 does not exist
+ERROR interfaces/IF-01-no-version.md  [if-version] IF-01: no version x.y found
+result: FAIL (14 errors, 6 warnings)</pre>
+<p>It checks the links, not the engineering. Whether a requirement makes sense is still for people to judge.</p>
+
+<h2 id="start">Quick Start</h2>
+<p>HardSpec needs Git, and Python 3.11 or newer for the checker. Get it and try the checker on the example:</p>
+<pre>git clone https://github.com/a-schmidtlab/HardSpec.git
+cd HardSpec
+python3 tools/hardspec_check.py examples/minimal-project</pre>
+<p>
+For your own project, a table of requirements, a verification plan and a folder for decisions are enough to begin with. Add interfaces when there is more than one subsystem, an FMEA when failure is expensive, and gates when something is ordered or delivered. The <a href="https://github.com/a-schmidtlab/HardSpec#quick-start">README</a> shows how to set up the files and install the skill for Claude Code. Other assistants can work with the documents directly.
+</p>
+<p>
+<b>What it is not for:</b> HardSpec does not replace the processes required for safety-critical or certified products, such as IEC&nbsp;61508, ISO&nbsp;26262 or ISO&nbsp;13485.
+</p>
+<p><b>Status:</b> Version 0.1.0, December 2026. Experience reports and improvements are welcome on GitHub.</p>
+
+<h2 id="numerals">Reference Numerals</h2>
+<table>
+<tr><th>No.</th><th>Element</th><th>No.</th><th>Element</th></tr>
+<tr><td>10</td><td>System requirements</td><td>30</td><td>Enclosure body</td></tr>
+<tr><td>12</td><td>Subsystem requirements</td><td>32</td><td>Lid</td></tr>
+<tr><td>14</td><td>Component requirements</td><td>34</td><td>O-ring</td></tr>
+<tr><td>16</td><td>Design and build</td><td>36</td><td>Circuit board</td></tr>
+<tr><td>18</td><td>Verification link</td><td>38</td><td>Mounting boss with insert</td></tr>
+<tr><td>20</td><td>System test</td><td>40</td><td>Cable gland</td></tr>
+<tr><td>22</td><td>Integration test</td><td>42</td><td>Cable</td></tr>
+<tr><td>24</td><td>Component check</td><td>44</td><td>Terminal block</td></tr>
+</table>
+
+<h2 id="sources">Sources</h2>
+<ul>
+    <li>VDI 2221 Part 1:2019-11. <em>Design of technical products and systems – Model of product design</em>. Part 2:2019-11. <em>Configuration of individual product design processes</em>.</li>
+    <li>VDI/VDE 2206:2021-11. <em>Development of mechatronic and cyber-physical systems</em>.</li>
+    <li>VDI 2222 Part 1:1997-06, VDI 2223:2004-01, VDI 2225 Part 3:1998-11.</li>
+    <li>VDI 1000:2021-02. Principles and procedures for the work on VDI guidelines.</li>
+    <li>J. Jänsch, H. Birkhofer: <a href="https://www.designsociety.org/publication/18983/the_development_of_the_guideline_vdi_2221-the_change_of_direction">The development of the guideline VDI 2221 – the change of direction</a>. <em>International Design Conference DESIGN 2006</em>, Dubrovnik. Source for the history of the guidelines and for the seven stages in FIG.&nbsp;2.</li>
+    <li>ISO/IEC/IEEE 15288:2023. <em>Systems and software engineering – System life cycle processes</em>.</li>
+    <li>INCOSE: <em>Systems Engineering Handbook</em>. 5th edition, Wiley 2023.</li>
+    <li>SEBoK: <a href="https://sebokwiki.org/wiki/A_Brief_History_of_Systems_Engineering">A Brief History of Systems Engineering</a>.</li>
+    <li>K. Forsberg, H. Mooz: The relationship of system engineering to the project cycle. <em>NCOSE/ASEM conference</em>, Chattanooga 1991.</li>
+    <li>NASA: <em>Systems Engineering Handbook</em>. NASA/SP-2016-6105 Rev2.</li>
+    <li>IEC 60812:2018. <em>Failure modes and effects analysis (FMEA and FMECA)</em>.</li>
+    <li>R. G. Cooper: Stage-gate systems: a new tool for managing new products. <em>Business Horizons</em> 33 (3), 1990.</li>
+    <li>M. Nygard: <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Documenting Architecture Decisions</a>. 2011.</li>
+</ul>
+<p>The full list is in the <a href="https://github.com/a-schmidtlab/HardSpec#references">README</a>.</p>
+
+<h2 id="license">License</h2>
+<p>
+© 2026 Axel Schmidt. <a href="https://github.com/a-schmidtlab/HardSpec/blob/main/LICENSE">MIT License</a> for the text, templates, skill and checker.
+</p>
+<p><b>To the project:</b> <a href="https://github.com/a-schmidtlab/HardSpec">https://github.com/a-schmidtlab/HardSpec</a></p>
+
+</body>
+
+</html>
