@@ -110,7 +110,7 @@ Why is this wall 3.5&nbsp;mm thick? Which test showed that the seal works? Who c
 HardSpec keeps the reasons next to the design. Requirements, decisions, interfaces, test plans and test reports are plain text files in the same Git repository as the CAD models and schematics. Fixed IDs connect them, and a script checks the connections.
 </p>
 <p>
-It is a lean way of working for small teams that develop mechanics, electronics or both, with or without an AI assistant. It is not a new theory. It selects proven ideas from German design methodology and from systems engineering and reduces them to a few files, eleven rules and one script. It grew out of a real project: an underwater camera housing with a moving axis, a cable harness and a custom circuit board.
+It is a lean way of working for small teams that develop mechanics, electronics or both, with or without an AI assistant. It is not a new theory. It selects proven ideas from German design methodology and from systems engineering and reduces them to a few files, sixteen rules and one script. It grew out of a real project: an underwater camera housing with a moving axis, a cable harness and a custom circuit board.
 </p>
 
 <h2 id="se">Background: Systems Engineering</h2>
@@ -210,7 +210,7 @@ The left side goes down from the whole to the detail, the right side comes back 
 <h2 id="rules">Rules</h2>
 <ol>
     <li><b>Specification before design.</b> Every design change refers to a requirement or a decision. If there is none, write it first.</li>
-    <li><b>Evidence, not opinion.</b> A requirement is met when its test has passed and the result is written down.</li>
+    <li><b>Evidence, not opinion.</b> A requirement is verified when its tests have passed and the results are written down.</li>
     <li><b>Links in both directions.</b> Every requirement names its test, and every test names its requirements.</li>
     <li><b>No number without a source.</b> If two sources disagree, both values are written down.</li>
     <li><b>Decisions are recorded on the same day and never rewritten.</b> A new decision replaces the old one, and both stay readable.</li>
@@ -219,8 +219,18 @@ The left side goes down from the whole to the detail, the right side comes back 
     <li><b>Gates freeze a consistent state.</b> Tests are never relaxed in the same step as the design they are meant to check.</li>
     <li><b>Checking and simulation are part of designing.</b> The key figures are compared after every change to the model.</li>
     <li><b>Humans decide, agents prepare.</b></li>
+    <li><b>Completeness comes from the design.</b> The list of parts is exported from the model. A part without a checked connection is an error or a listed gap.</li>
+    <li><b>Every check has found a fault.</b> A test counts only after it has found a fault that was built in on purpose.</li>
+    <li><b>“Met in model” is not “verified”.</b> The first means the design should work, the second that it was shown on the real part.</li>
+    <li><b>Critical assumptions have an owner.</b> Written down are who checks them, when, and what fails if they are wrong.</li>
+    <li><b>A person releases every part.</b> Before it is made, they answer three questions: What holds it? How does it get in? What gives way?</li>
     <li><b>Small and sufficient.</b> A file that carries no number, no allocation and no check is left out.</li>
 </ol>
+
+<h3>Why Green Checks Are Not Enough</h3>
+<p>
+Rules 11 to 15 came with version 0.2.0, after a design review. A script had checked every screw joint in its list, and all had passed. But three main parts only touched each other. They had no screws, so they were not on the list, and nothing was reported. A check sees only what it looks for. That is why the list now comes from the model, and why every check first has to find a fault that was built in on purpose.
+</p>
 
 <h3>How Far Can a Number Be Trusted?</h3>
 <p>
@@ -247,6 +257,9 @@ A measured friction coefficient and a guessed one look the same in a table. Supp
 <tr><td><code>interfaces/</code></td><td>What two subsystems have agreed on</td><td>IF-NN, version x.y</td></tr>
 <tr><td><code>docs/function-structure.md</code></td><td>Functions, subsystems, N² matrix</td><td>F-n.m</td></tr>
 <tr><td><code>docs/fmea.md</code></td><td>What can fail, and what is done about it</td><td>FM-NN</td></tr>
+<tr><td><code>assumptions.md</code></td><td>Critical assumptions: who checks them, when, and what fails if they are wrong</td><td>ASM-NN</td></tr>
+<tr><td><code>releases.md</code></td><td>Release of each part for manufacturing, three questions answered by a person</td><td>part name</td></tr>
+<tr><td><code>open-connections.md</code></td><td>Parts of the model whose connection has not been checked yet</td><td>part name</td></tr>
 <tr><td><code>open-points.md</code></td><td>What is still unknown, with owner and deadline</td><td>OP-NN</td></tr>
 </table>
 <p>
@@ -328,7 +341,7 @@ An AI assistant changes a design quickly and confidently, and it can report succ
     <li><b>Precise briefs.</b> Every task names the IDs, dimensions with sources, the files that may be changed, and measurable criteria.</li>
     <li><b>Look at the pictures.</b> Numbers do not show that a bracket is mirrored. Views are rendered and checked against a list of questions.</li>
     <li><b>Independent review.</b> A second agent with a fresh start checks schematics and critical parts without knowing the designer's reasons.</li>
-    <li><b>People decide.</b> Agents prepare options with numbers. They do not accept risks, change requirements or place orders.</li>
+    <li><b>People decide.</b> Agents prepare options with numbers. They do not accept risks, change requirements, release parts or place orders.</li>
 </ul>
 <p>
 The idea of agreeing on a specification before an assistant starts to work comes from <a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a>, which does this for software. Hardware adds tests that are physical and slow, numbers of very different quality, and interfaces between mechanics, electronics and firmware.
@@ -336,13 +349,16 @@ The idea of agreeing on a specification before an assistant starts to work comes
 
 <h2 id="checker">The Checker</h2>
 <p>
-<code>hardspec_check.py</code> finds broken links before a person has to. It reports, among other things, duplicate IDs, requirements without a test, tests without a requirement, missing decision records and interfaces without a version. It needs only Python and no further packages. This is part of its output for a project with deliberate errors:
+<code>hardspec_check.py</code> finds broken links before a person has to. It reports, among other things, duplicate IDs, requirements without a test, tests without a requirement, missing decision records, interfaces without a version, parts that nothing holds, and requirements that claim more than their tests have shown. It needs only Python and no further packages. This is part of its output for a project with deliberate errors:
 </p>
 <pre>ERROR requirements.md:9   [unknown-parent] REQ-02.1: parent REQ-09 does not exist
 ERROR requirements.md:10  [missing-verification] REQ-03: no verification ID and status is not open
 ERROR decisions/ADR-001-first.md  [adr-superseded] ADR-001: successor ADR-004 does not exist
 ERROR interfaces/IF-01-no-version.md  [if-version] IF-01: no version x.y found
-result: FAIL (14 errors, 6 warnings)</pre>
+ERROR cad/connections.json  [part-not-connected] Plate: no checked connection and not listed in open-connections.md
+ERROR requirements.md:14  [status-evidence] REQ-07: 'verified', but only model checks have passed
+result: FAIL (36 errors, 15 warnings, 4 known gaps)</pre>
+<p>Known gaps, such as an assumption nobody has checked yet, do not fail the check. They are listed on every run, so that they are not forgotten.</p>
 <p>It checks the links, not the engineering. Whether a requirement makes sense is still for people to judge.</p>
 
 <h2 id="start">Quick Start</h2>
@@ -356,7 +372,7 @@ For your own project, a table of requirements, a verification plan and a folder 
 <p>
 <b>What it is not for:</b> HardSpec does not replace the processes required for safety-critical or certified products, such as IEC&nbsp;61508, ISO&nbsp;26262 or ISO&nbsp;13485.
 </p>
-<p><b>Status:</b> Version 0.1.0, December 2026. Experience reports and improvements are welcome on GitHub.</p>
+<p><b>Status:</b> Version 0.2.0, December 2026. Experience reports and improvements are welcome on GitHub.</p>
 
 <h2 id="numerals">Reference Numerals</h2>
 <table>
