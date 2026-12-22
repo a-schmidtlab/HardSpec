@@ -17,6 +17,8 @@ Documents:
 
 Procedure: check every checklist item against the datasheet (give the page) or the requirement (give the ID).
 Recalculate wherever a number arises (dividers, current limits, trace widths, losses, safety factors).
+Look for what is missing, not only for what is wrong: take the part list or net list from the design, ask of every part
+what holds it, how it gets in and what gives way, and compare the scope of each check script with that list.
 Report only what you can support with evidence; mark assumptions as "Question".
 Read the datasheets yourself; do not rely on part names.
 

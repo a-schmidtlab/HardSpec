@@ -6,6 +6,9 @@ Every HardSpec artifact is a plain-text file in the project repository. This pag
 |---|---|---|---|
 | Requirements | `requirements.md` | REQ-NN, REQ-NN.m, REQ-NN.m.k | [requirements.md](../templates/requirements.md) |
 | Verification plan | `verification-plan.md` | VER-NN | [verification-plan.md](../templates/verification-plan.md) |
+| Assumptions | `assumptions.md` | ASM-NN | [assumptions.md](../templates/assumptions.md) |
+| Releases | `releases.md` | part name | [releases.md](../templates/releases.md) |
+| Connections | generated JSON; gaps in `open-connections.md` | part name | [open-connections.md](../templates/open-connections.md) |
 | Test report | `tests/VER-NN-YYYY-MM-DD.md` | VER-NN + date | [test-report.md](../templates/test-report.md) |
 | Decision record | `decisions/ADR-NNN-short-title.md` | ADR-NNN | [adr.md](../templates/adr.md) |
 | Interface document | `interfaces/IF-NN-short-title.md` | IF-NN, version x.y | [interface.md](../templates/interface.md) |
@@ -25,9 +28,9 @@ Every HardSpec artifact is a plain-text file in the project repository. This pag
 
 **Purpose.** What the product must do or be, stated so that it can be checked.
 
-**Mandatory columns.** ID, Level (S / SS / C), Parent, Requirement (one testable sentence), Value (number with unit and tolerance), Source, Confidence, Method, Verification (VER IDs), Status (open / in progress / met / rejected).
+**Mandatory columns.** ID, Level (S / SS / C), Parent, Requirement (one testable sentence), Value (number with unit and tolerance), Source, Confidence, Method, Verification (VER IDs), Status (open / in progress / met in model / verified / rejected).
 
-**Rules.** One value per row. A tree view at the top of the file shows the hierarchy. Constraints such as budget or available workshop equipment are system requirements with method "review". Status `met` only when all named verifications have passed.
+**Rules.** One value per row. A tree view at the top of the file shows the hierarchy. Constraints such as budget or available workshop equipment are system requirements with method "review". Status `met in model` needs a passed model check; `verified` needs all named verifications passed, at least one of them not a pure model check.
 
 **Example.**
 
@@ -39,13 +42,29 @@ Every HardSpec artifact is a plain-text file in the project repository. This pag
 
 **Purpose.** How each requirement is shown to be met.
 
-**Mandatory columns.** ID, Name, Requirements (all REQ IDs that point to this verification), Method (model / simulation / inspection / test / review), Equipment, Criterion (number with tolerance), When (gate or trigger), Result, Date, Passed (yes / no / open).
+**Mandatory columns.** ID, Name, Requirements (all REQ IDs that point to this verification), Method (model / simulation / inspection / test / review), Equipment, Criterion (number with tolerance), When (gate or trigger), Counter-test (the built-in fault that the check has found), Result, Date, Passed (yes / model yes / no / open).
 
 **Example.**
 
-| ID | Name | Requirements | Method | Equipment | Criterion | When | Result | Date | Passed |
-|---|---|---|---|---|---|---|---|---|---|
-| VER-02 | Vacuum test | REQ-01.1, REQ-01.2 | test | hand pump with gauge, 10 mbar resolution | −0.5 bar for 15 min, drop ≤ 20 mbar | after every assembly | drop 10 mbar | 2026-03-12 | yes |
+| ID | Name | Requirements | Method | Equipment | Criterion | When | Counter-test | Result | Date | Passed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| VER-02 | Vacuum test | REQ-01.1, REQ-01.2 | test | hand pump with gauge, 10 mbar resolution | −0.5 bar for 15 min, drop ≤ 20 mbar | after every assembly | porous print: found, drop 180 mbar | drop 10 mbar | 2026-03-12 | yes |
+
+## Assumptions (`assumptions.md`)
+
+**Purpose.** The few assumptions that would change the design if they were wrong.
+
+**Mandatory columns.** ID, Assumption, Affects (REQ IDs), If wrong, Checked by, Checked when (event or gate), Status (open / confirmed / refuted). A refuted assumption takes the status `met in model` or `verified` away from the requirements it affects.
+
+## Releases (`releases.md`)
+
+**Purpose.** The responsible person's release for printing, machining or ordering a part.
+
+**Mandatory columns.** Part, Model state, What holds it?, How does it get in?, What gives way?, Released by, Date, Status (open / released / withdrawn). The answers are the person's own; a changed part needs a new release.
+
+## Connections (generated, `open-connections.md`)
+
+**Purpose.** Shows that every part of the model is held by something that was checked. See [verification.md](verification.md#completeness-the-part-list-comes-from-the-model).
 
 ## Test report (`tests/VER-NN-YYYY-MM-DD.md`)
 

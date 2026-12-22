@@ -6,8 +6,8 @@ HardSpec was developed with an AI coding assistant (Claude Code) doing most of t
 
 | Role | Does | Does not |
 |---|---|---|
-| Responsible person (engineer, owner) | decides, sets requirements, accepts risks, releases orders, closes gates | delegate decisions to the agent |
-| Main agent | plans, writes artifacts, briefs sub-agents, checks their results, keeps HardSpec consistent | declare a design correct without evidence; decide open points |
+| Responsible person (engineer, owner) | decides, sets requirements, accepts risks, releases parts (three questions) and orders, closes gates | delegate decisions to the agent |
+| Main agent | plans, writes artifacts, briefs sub-agents, checks their results, keeps HardSpec consistent | declare a design correct without evidence; decide open points; answer the release questions |
 | Sub-agent (design) | executes a precise brief: model, script, calculation, document | change anything outside the brief; commit other files |
 | Sub-agent (review) | independent review with fresh context, read-only | see the designer's rationale; edit the design |
 
@@ -35,6 +35,8 @@ A sub-agent starts with no context. The brief must contain everything needed to 
 ## Verdict from checks, not from the agent
 
 An agent's statement that something "works" is not evidence. The verdict comes from the exit code of check scripts, from key figures compared with the previous run, and from recorded tests. See [verification.md](verification.md#automated-checks).
+
+A green check is only as good as its scope. An agent that writes a check also builds in a fault, shows that the check finds it, and states how many parts or cases exist and how many were checked. When a result is accepted, ask what the check did not look at.
 
 ## Visual inspection before acceptance
 

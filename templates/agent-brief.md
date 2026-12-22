@@ -47,6 +47,8 @@ Clearances: <minimum gaps>.
 
 - Run <key-figure script> before and after; report the comparison.
 - Collision check over the full range of motion.
+- Connections: every new part has a checked connection; none added to `open-connections.md` without naming it in the report.
+- Counter-test: build in at least one fault per new check and show that it is found.
 - <Further checks.>
 
 ## 8. Mandatory simulation (where applicable)
@@ -58,7 +60,7 @@ Clearances: <minimum gaps>.
 
 ## 9. Report
 
-Changed files; key figures before and after; images produced (paths); open points; every deviation from this brief with reason. State what was not checked.
+Changed files; key figures before and after; images produced (paths); open points; every deviation from this brief with reason. State what was not checked, and how many parts or cases exist against how many were checked.
 
 ## 10. Commit rule
 

@@ -7,7 +7,7 @@
 - **Requirements:** <REQ-NN, REQ-MM>
 - **Tester:** <name or role>
 - **Setup:** <equipment with resolution, settings, environment: temperature, medium>
-- **Preparation:** test rig checked on its own: <yes/no, result>
+- **Preparation:** test rig checked on its own: <yes/no, result>; counter-test: <built-in fault, found yes/no>
 - **Firmware / software version:** <if relevant>
 
 ## Measurements

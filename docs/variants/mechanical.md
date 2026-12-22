@@ -17,6 +17,7 @@ This variant applies when the mechanical model is written as code (for example b
 The assembly script computes, at minimum:
 
 - **Collisions:** intersection volume between all parts that must not touch, at all relevant positions of moving parts (for example every 15° of a rotation, end stops included). Criterion: 0.
+- **Connections:** every part of the assembly hangs on the root part through a checked joint (thread engagement, contact area, glue area, fit); exported as JSON for the checker (see [../verification.md](../verification.md#completeness-the-part-list-comes-from-the-model)).
 - **Clearances and envelope:** bounding box, height in every position, ground clearance, minimum gaps at critical places.
 - **Mass properties:** mass per part from volume and density, centre of gravity, buoyancy and net weight in water if relevant, moments about pivots.
 - **Stability and loads:** tipping margin, sliding margin, torque reserve of drives.

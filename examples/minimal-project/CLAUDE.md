@@ -9,6 +9,9 @@ Waterproof enclosure for a sensor PCB with one cable through a cable gland (fict
 | `requirements.md` | requirements REQ-NN with level (S system, SS subsystem, C component), parent ID, value, source, confidence, verification ID, status |
 | `verification-plan.md` | verifications VER-NN with requirement IDs, method, criterion, result |
 | `open-points.md` | open points OP-NN |
+| `assumptions.md` | critical assumptions ASM-NN: who checks, when, what fails if wrong |
+| `releases.md` | manufacturing releases by the owner, three questions per part |
+| `cad/connections.json`, `open-connections.md` | generated part list with checked connections; list of parts still without one |
 | `decisions/ADR-NNN-short-title.md` | one file per decision; never edited, only superseded |
 | `interfaces/IF-NN-short-title.md` | one file per interface, version x.y; index in `interfaces/README.md` |
 | `harness/*.yaml` | cable and connector pinout (WireViz), single source |
@@ -29,7 +32,9 @@ Waterproof enclosure for a sensor PCB with one cable through a cable gland (fict
 8. Briefs to sub-agents follow the agent-brief template and require validation.
 9. Every interface change raises its version and names a REQ-ID or ADR; the other side is checked.
 10. Pinout changes only in `harness/*.yaml`; interface documents refer to it.
-11. `python3 tools/hardspec_check.py .` passes before every commit that touches the artifacts.
+11. `python3 tools/hardspec_check.py .` passes before every commit that touches the artifacts; known gaps are read out at every gate.
+12. `met in model` and `verified` are separate; every passed verification names the built-in fault it has found.
+13. Only the owner answers the release questions.
 
 ## Units and coordinates
 

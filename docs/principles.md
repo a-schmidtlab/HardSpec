@@ -82,7 +82,47 @@ HardSpec rests on a small set of rules. Each rule below states what it requires,
 
 **Counter-example.** A sub-agent reports that a bracket is "finished and checked". Nobody looks at the rendering; the bracket is mirrored.
 
-## 11. Small and sufficient
+## 11. Completeness comes from the design, not from a list
+
+**Rule.** Checks that ask "is everything ...?" take their list from the model or schematic. A part without a checked connection is an error, unless it is listed as a known gap.
+
+**Why.** A list kept by hand shares the blind spots of its author.
+
+**Counter-example.** A script checks 40 screw joints and reports 40 of 40 passed. Three main parts only touch each other; they have no screws, so they are not on the list.
+
+## 12. Every check has found a fault
+
+**Rule.** A passed verification counts only when the check has found a fault built in on purpose. The verification plan names it.
+
+**Why.** A script that skips what it cannot find reports success for an empty model.
+
+**Counter-example.** A collision check loads the wrong file name, compares nothing and prints 0 collisions.
+
+## 13. "Met in model" is not "verified"
+
+**Rule.** The two statuses are separate. `verified` needs all named verifications passed and at least one that is not a pure model check.
+
+**Why.** One word for both hides how much has been shown on real parts.
+
+**Counter-example.** A status table shows most requirements as met. No part has been built.
+
+## 14. Critical assumptions have an owner
+
+**Rule.** Every assumption that would change the design names who checks it, when (event or gate), and what fails if it is wrong.
+
+**Why.** Calculations hide the assumptions they start from. A safety factor says nothing about a load that was guessed.
+
+**Counter-example.** A lens position is assumed from a photo. The housing is printed; the lens does not fit.
+
+## 15. A person releases every part
+
+**Rule.** Before a part is printed, machined or ordered, the responsible person answers three questions in their own words: What holds it? How does it get in? What gives way? Agents prepare images and numbers, but do not fill in the answers.
+
+**Why.** Answering takes a few minutes and forces a look at the part in its place. A question that cannot be answered is a finding.
+
+**Counter-example.** Every check is green. Asked what holds the frame to the plate, nobody can name a screw.
+
+## 16. Small and sufficient
 
 **Rule.** HardSpec is a selection of established methods, scaled to small teams. Use an artifact only where it carries a number, an allocation or a check. Structure without content is left out.
 

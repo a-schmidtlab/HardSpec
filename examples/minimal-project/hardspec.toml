@@ -17,6 +17,10 @@ decisions = "decisions"
 interfaces = "interfaces"
 interfaces_index = "interfaces/README.md"
 functions = "docs/function-structure.md"
+assumptions = "assumptions.md"
+releases = "releases.md"
+connections = "cad/connections.json"   # generated from the model
+connections_open = "open-connections.md"
 
 [values]
 levels = ["S", "SS", "C"]

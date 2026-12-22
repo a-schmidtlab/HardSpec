@@ -20,7 +20,8 @@ Projects may extend the list (for example **simulation** for circuit simulation 
 3. **Conflicting sources: write both.** If the datasheet says 6.0 mm and the measurement 6.2 mm, both values appear, and the conflict is an open point until resolved. Do not average or silently pick one.
 4. **Upgrade, do not overwrite.** When an assumption is later measured, the row changes to `measured` with the new source; the old value goes into the change history or the commit message.
 5. **Qualifiers are allowed.** A cell may hold more than one level when parts of the value have different origins: "datasheet; position: assumption". Each part must name one of the allowed levels; the checker rejects parts that do not.
-6. **Decided means recorded.** `decided` without an ADR is not allowed. If the decision is not yet recorded, write the ADR first.
+6. **Critical assumptions are registered.** An assumption that would change the design goes into `assumptions.md` with who checks it, when, and what fails if it is wrong.
+7. **Decided means recorded.** `decided` without an ADR is not allowed. If the decision is not yet recorded, write the ADR first.
 
 ## Why this matters in hardware
 

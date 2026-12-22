@@ -2,6 +2,28 @@
 
 All notable changes to this repository are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-22
+
+Five rules added after a design review found a main joint missing although all checks were green.
+
+### Added
+
+- Completeness from the model: the checker reads an exported part list with checked connections; a part that does not hang on the root part is an error unless listed in `open-connections.md`.
+- Counter-tests: every passed verification names a fault built in on purpose that it has found.
+- Assumption register `assumptions.md` (ASM-NN) with person, time and consequence.
+- Release list `releases.md`: the responsible person answers three questions per part before it is made.
+- Severity INFO for known gaps; the summary counts them, the exit code ignores them.
+- Skill commands `assumption` and `release`; principles 11 to 15; templates for the new files.
+
+### Changed
+
+- Status `met` is replaced by `met in model` and `verified`, both tied to the results in the verification plan. The Passed column accepts only `yes`, `model yes`, `no`, `open`.
+- Example project and fixtures extended; the example now shows three known gaps.
+
+### Upgrading from 0.1.0
+
+Rename `met`, add the Counter-test column, copy the new templates. To migrate step by step, switch single checks off in `hardspec.toml` under `[checks]`: `status_evidence`, `countertests`, `connections`, `assumptions`, `releases`.
+
 ## [0.1.0] - 2026-12-14
 
 First public form of the method, derived from its use in a multi-domain hardware project (housing, drive, cable harness, PCB).

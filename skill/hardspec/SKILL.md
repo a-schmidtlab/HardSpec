@@ -1,6 +1,6 @@
 ---
 name: hardspec
-description: Create or update HardSpec artifacts in a hardware project (mechanics, electronics, mechatronics) - requirement with level S/SS/C and parent ID, function, interface (IF) with version, decision record (ADR), design change with checks and key figures, verification and test report, gate review, FMEA row, assembly step, sub-agent brief, consistency status, or a new project skeleton. Use whenever a requirement, decision, interface value, design change or test result is to be entered in a project that follows HardSpec, or when the user asks for /hardspec.
+description: Create or update HardSpec artifacts in a hardware project (mechanics, electronics, mechatronics) - requirement with level S/SS/C and parent ID, function, interface (IF) with version, decision record (ADR), design change with checks and key figures, verification and test report, gate review, FMEA row, assembly step, critical assumption, part connections, release of a part for printing or machining, sub-agent brief, consistency status, or a new project skeleton. Use whenever a requirement, decision, interface value, design change or test result is to be entered in a project that follows HardSpec, or when the user asks for /hardspec.
 ---
 
 # /hardspec <command> [arguments]
@@ -25,17 +25,20 @@ Defaults if the project does not say otherwise:
 | Functions and architecture | `docs/function-structure.md`, F-n.m |
 | FMEA | `docs/fmea.md`, FM-NN |
 | Open points | `open-points.md`, OP-NN |
+| Assumptions | `assumptions.md`, ASM-NN |
+| Releases | `releases.md` |
+| Connections | generated JSON (`paths.connections`), gaps in `open-connections.md` |
 | Gate reviews | `docs/gate-<name>-YYYY-MM.md` |
 | Checker | `python3 tools/hardspec_check.py .` (or the path where the project keeps it) |
 
 Below, paths and prefixes are the defaults; substitute the project's own. Write in the project's language. Never edit generated files (exports, reports from scripts) by hand.
 
-Commands: `init`, `requirement`, `function`, `interface`, `decision`, `change`, `verification`, `gate`, `fmea`, `assembly`, `status`, `brief`.
+Commands: `init`, `requirement`, `function`, `interface`, `decision`, `change`, `verification`, `gate`, `assumption`, `release`, `fmea`, `assembly`, `status`, `brief`.
 
 ## init  "/hardspec init [project name]"
 
 1. Ask for (or take from the conversation): product in one sentence, domains (mechanical, PCB, harness, firmware), language, ID prefixes, units, coordinate system, owner role.
-2. Create the layout from the project's `CLAUDE.md` or the defaults: `requirements.md`, `verification-plan.md`, `open-points.md`, `decisions/README.md`, `interfaces/README.md`, `docs/function-structure.md`, `docs/fmea.md`, `tests/`, `bom/`, `assembly/`, plus domain folders.
+2. Create the layout from the project's `CLAUDE.md` or the defaults: `requirements.md`, `verification-plan.md`, `open-points.md`, `assumptions.md`, `releases.md`, `open-connections.md` (if there is a parts model), `decisions/README.md`, `interfaces/README.md`, `docs/function-structure.md`, `docs/fmea.md`, `tests/`, `bom/`, `assembly/`, plus domain folders.
 3. Fill each file from the matching template with the project name and today's date; leave tables with one placeholder row.
 4. Write `CLAUDE.md` from `templates/CLAUDE.md` (if none exists) and `hardspec.toml` with the chosen prefixes and paths.
 5. Copy `hardspec_check.py` into `tools/` if the user wants it in the project; run it.
@@ -84,7 +87,7 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 2. Check the interfaces touched (allocation table, N² matrix); plan version changes.
 3. Save the current key figures.
 4. Change only the sources (parameters with source and REQ ID in the comment; part files; schematic; YAML).
-5. Run the project's checks (model key figures and collisions; ERC, netlist rules, simulation, DRC; harness check). Pass or fail by exit code. At most 10 attempts per failing check, then report.
+5. Run the project's checks (model key figures and collisions; connection export: every new part has a checked connection; ERC, netlist rules, simulation, DRC; harness check). Pass or fail by exit code. At most 10 attempts per failing check, then report.
 6. Compare key figures; name deviations above the project threshold; justify deteriorations.
 7. Render and inspect images where geometry changed (hide covers, extreme positions); answer a prepared question list.
 8. Update interfaces and the other side; record key figures in the project's log.
@@ -94,7 +97,8 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 ## verification  "/hardspec verification <VER-ID | new> [result]"
 
 1. New: next VER ID, row per `templates/verification-plan.md`: name, all REQ IDs, method (model / simulation / inspection / test / review), equipment, criterion, when, status. Add the VER ID to each requirement row.
-2. Result: report `tests/VER-NN-YYYY-MM-DD.md` from `templates/test-report.md` (item under test with commit or serial, setup, test-rig check, measurements, deviations, passed, tester). Enter result, date and passed in the plan. Failed: review FMEA, add open point or ADR.
+1a. Counter-test: build in at least one fault on purpose (part missing, wall too thin, wrong rating), show that the check finds it, enter fault and response in the counter-test column. Not done yet: `open`. Plain measurement: `not applicable: <reason>`. Never enter a counter-test that was not run.
+2. Result: report `tests/VER-NN-YYYY-MM-DD.md` from `templates/test-report.md` (item under test with commit or serial, setup, test-rig check, measurements, deviations, passed, tester). Enter result, date and passed (`yes`, `model yes`, `no`, `open`) in the plan. Then set the requirement status: `met in model` after a passed model check, `verified` only when all named verifications have passed and at least one is not a pure model check. Failed: review FMEA, add open point or ADR.
 3. Automated checks: the commit hash and key figures are the record.
 4. Physical measurements are taken by people; prepare the report with criteria and evaluate the values reported.
 5. Commit: `VER-NN: <name> <passed | failed>`.
@@ -102,10 +106,24 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 ## gate  "/hardspec gate <concept | preliminary | critical | test-ready | acceptance>"
 
 1. Copy `templates/gate-review.md` to `docs/gate-<name>-YYYY-MM.md`; work through the general and the gate-specific checklist.
-2. Run the checker and record its result. Mandatory: no requirement without verification (except open with open point); hierarchy without orphans; verification rows list all requirements pointing to them; every requirement allocated to a function or gap; every edge has an interface, versions current; ADRs complete; open points current; latest key figures recorded.
+2. Run the checker and record its result. Mandatory: no requirement without verification (except open with open point); hierarchy without orphans; verification rows list all requirements pointing to them; every requirement allocated to a function or gap; every edge has an interface, versions current; ADRs complete; open points current; latest key figures recorded; known gaps read out one by one; every part to be manufactured released.
 3. Gates that release spending need the explicit release of the responsible person, quoted in the gate file.
 4. Commit, then annotated tag `gate-<name>-YYYY-MM` with gate, date and document list.
 5. Result at the top of the file: passed / passed with conditions / not passed; conditions become open points.
+
+## assumption  "/hardspec assumption <text> [value] [REQ IDs]"
+
+1. Register only assumptions that would change the design if they were wrong. Row in `assumptions.md` per `templates/assumptions.md`: next ASM ID, assumption with value, REQ IDs, what fails if it is wrong, who checks it and how, event or gate, status `open`.
+2. Result: `confirmed: <value, date>` or `refuted: <value, date>`. Refuted: set the affected requirements back to `in progress`, propose an ADR or a design change.
+3. Commit: `ASM-NN: <short text> (REQ-NN)`.
+
+## release  "/hardspec release <part>"
+
+1. Show the responsible person the part in its place: image, model state, checked connections, assembly step, forces, open assumptions that affect it.
+2. Ask three questions: What holds it? How does it get in? What gives way? Enter the answers in the person's own words with name and date, status `released`. Never answer them yourself and never suggest the answer.
+3. An answer that contradicts the model, or a missing answer, is a finding: no release, open point instead.
+4. A part changed after its release goes back to `open`.
+5. Commit: `Release <part> <model state>`.
 
 ## fmea  "/hardspec fmea <failure mode>"
 
@@ -122,7 +140,7 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 
 ## status  "/hardspec status"
 
-Report without changing files: requirements per status and level; interfaces with version and status; verifications per status and gate; ADRs of the last 14 days; open points with owner; latest key figures (commit); checker result; next gate with missing items.
+Report without changing files: requirements per status and level; interfaces with version and status; verifications per status and gate; ADRs of the last 14 days; open points with owner; known gaps of the checker (open counter-tests, connections, assumptions, releases); latest key figures (commit); checker result; next gate with missing items.
 
 ## brief  "/hardspec brief <task>"
 

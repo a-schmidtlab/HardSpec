@@ -43,7 +43,7 @@ HardSpec addresses both sides:
 
 - **Plain text in Git, next to the design.** Requirements, decisions, interfaces, verification plans and test reports are Markdown files in the same repository as the design sources. Diffs show what changed, tags freeze consistent states, and agents can work with the files directly.
 - **Every change is traceable.** A design change references a requirement or a decision record. A requirement references the verification that proves it. An interface change raises a version and is checked on the other side.
-- **Evidence, not opinion.** A requirement is met when its verification has passed and the result is recorded. For automated checks the verdict is the exit code of a script, not anybody's assessment.
+- **Evidence, not opinion.** A requirement is verified when its verifications have passed and the results are recorded; `met in model` is a separate, weaker status. For automated checks the verdict is the exit code of a script, not anybody's assessment.
 - **Every number has a source.** Values carry a confidence level (measured, model, datasheet, assumption, decided, open), so that assumptions are visible before they turn into margins.
 
 HardSpec was developed while building an underwater camera housing with a roll axis and its electronics board: a multi-domain product (3D-printed and machined parts, seals, a drive, a cable harness, a custom PCB, firmware interfaces), designed largely with CAD-as-code and an AI coding assistant. This repository is the project-neutral form of that method.
@@ -122,7 +122,7 @@ Documentation is written in plain text, versioned with the source, reviewed in d
 Detailed rationale and counter-examples: [docs/principles.md](docs/principles.md).
 
 1. **Specification before design.** A design change references a requirement ID or an ADR; if neither exists, write it first. A number without a recorded reason will be changed by someone who does not know the reason.
-2. **Evidence, not opinion.** A requirement is met when its verification has passed and the result is recorded. For automated checks the exit code decides.
+2. **Evidence, not opinion.** A requirement is verified when its verifications have passed and the results are recorded. For automated checks the exit code decides.
 3. **Two-way traceability.** Every requirement names its verification; every verification names all its requirements. Gaps become visible in both directions.
 4. **No number without a source.** Values carry a source and a confidence level; conflicting sources are both written down.
 5. **Decisions are recorded on the day, never rewritten.** One ADR per decision; corrections supersede, they do not edit.
@@ -131,7 +131,12 @@ Detailed rationale and counter-examples: [docs/principles.md](docs/principles.md
 8. **Gates freeze a consistent state.** Annotated tags; frozen specifications and check scripts change only with an ADR and in a separate commit.
 9. **Validation and simulation are part of design.** Key figures after every model change; simulation where it is cheaper than a test and tells the test where to measure.
 10. **Humans decide, agents prepare.** Agents draft, model, calculate and check; people decide, accept risks, release orders and close gates.
-11. **Small and sufficient.** Use an artifact only where it carries a number, an allocation or a check.
+11. **Completeness comes from the design.** The part list is exported from the model; a part without a checked connection is an error or a listed gap.
+12. **Every check has found a fault.** The verification plan names the fault built in on purpose.
+13. **"Met in model" is not "verified".** Two statuses, tied to the results.
+14. **Critical assumptions have an owner.** Who checks it, when, and what fails if it is wrong.
+15. **A person releases every part.** What holds it? How does it get in? What gives way?
+16. **Small and sufficient.** Use an artifact only where it carries a number, an allocation or a check.
 
 ---
 
@@ -143,6 +148,9 @@ Each artifact is a Markdown file (or YAML for machine-readable sources) in the p
 |---|---|---|
 | `requirements.md` | what the product must do or be; value, source, confidence, verification, status; tree view | REQ-NN (system), REQ-NN.m (subsystem), REQ-NN.m.k (component) |
 | `verification-plan.md` | how each requirement is shown to be met; method, criterion, result | VER-NN |
+| `assumptions.md` | critical assumptions: who checks, when, what fails if wrong | ASM-NN |
+| `releases.md` | manufacturing releases by the responsible person, three questions per part | part name |
+| `open-connections.md` | parts of the model without a checked connection (the connections themselves are exported by the model script) | part name |
 | `tests/VER-NN-YYYY-MM-DD.md` | test report: item, setup, measurements, result | VER ID + date |
 | `decisions/ADR-NNN-short-title.md` | one decision: context, options, decision, rationale, consequences | ADR-NNN |
 | `interfaces/IF-NN-short-title.md` | agreement between two subsystems, both sides, version, history | IF-NN, version x.y |
@@ -271,6 +279,8 @@ HardSpec was shaped by working with an AI coding assistant (Claude Code) and its
 - **Responsibility stays with the delegating agent and the person.** The main agent checks every result it accepts, and applies HardSpec continuously, not only at gates.
 - **Visual inspection before acceptance.** Render views by script (covers hidden, extreme positions), write a question list, look at every image, answer every question, then accept.
 - **Independent review.** Schematics, layouts and critical parts are reviewed by a separate agent run with fresh context, read-only access, no designer rationale and preferably a different model. Template: [templates/review-brief.md](templates/review-brief.md).
+- **Scope and counter-test.** An agent that writes a check shows a built-in fault being found and states how many parts exist and how many were checked.
+- **Release by a person.** Before a part is made, the person answers three questions about it; the agent leaves the answers empty.
 - **Decisions only by people, recorded the same day.** Agents prepare options with numbers and sources and ask; the person decides; the agent writes the ADR with the date of the decision.
 - **Parallel agents commit only their own files.**
 
@@ -296,6 +306,9 @@ mkdir -p decisions interfaces docs tests bom assembly
 cp ../HardSpec/templates/requirements.md       requirements.md
 cp ../HardSpec/templates/verification-plan.md  verification-plan.md
 cp ../HardSpec/templates/open-points.md        open-points.md
+cp ../HardSpec/templates/assumptions.md        assumptions.md
+cp ../HardSpec/templates/releases.md           releases.md
+cp ../HardSpec/templates/open-connections.md   open-connections.md   # only with a parts model
 cp ../HardSpec/templates/interfaces-index.md   interfaces/README.md
 cp ../HardSpec/templates/function-structure.md docs/function-structure.md
 cp ../HardSpec/templates/fmea.md               docs/fmea.md
@@ -352,9 +365,19 @@ python3 tools/hardspec_check.py <project> --strict        # warnings count as er
 | verification names no requirement or an unknown requirement | error |
 | ADR file name not `ADR-NNN-short-title.md`; numbering with gaps; status missing or not allowed; superseded without existing successor | error |
 | interface document without version x.y or without change history | error |
+| status not in the allowed list; `verified` or `met in model` not backed by the results | error |
+| Passed cell is not yes / model yes / no / open | error |
+| passed verification without a counter-test | error |
+| part of the model without a checked connection to the root part and not listed as a gap; connection that failed its check | error |
+| assumption without affected requirement, consequence, person or time; refuted assumption behind a requirement that counts as met | error |
+| part released without the three answers, name, date or model state | error |
+| connection export older than the model files; list entry no longer needed | warning |
+| counter-test open, parts listed without a checked connection, assumptions open, parts not released | known gap (INFO) |
 | requirement and verification lists disagree (two-way link) | warning |
 | requirement not mentioned in the function structure | warning |
 | interface index version differs from the document | warning |
+
+Known gaps do not fail the check; they are read out at every gate. Each of the new checks can be switched off in `[checks]`. Without `paths.connections` the checker reports that nobody checks what holds the parts together.
 
 Exit code 0 = no errors, 1 = errors, 2 = usage or configuration problem. Configuration example for an English project: [examples/minimal-project/hardspec.toml](examples/minimal-project/hardspec.toml); for a German project: [examples/hardspec-de.toml](examples/hardspec-de.toml).
 
@@ -406,6 +429,9 @@ my-project/
 ├── requirements.md
 ├── verification-plan.md
 ├── open-points.md
+├── assumptions.md
+├── releases.md
+├── open-connections.md         parts without a checked connection
 ├── decisions/                  ADR-NNN-short-title.md, README.md (index)
 ├── interfaces/                 IF-NN-short-title.md, README.md (index, version rule)
 ├── docs/

@@ -1,6 +1,6 @@
 # Example: SP-1 sensor pod
 
-A fictional, deliberately small HardSpec project: a waterproof enclosure for a sensor PCB, connected by a single cable through a cable gland. All names, values and dates are invented for illustration; they are internally consistent and pass `tools/hardspec_check.py`.
+A fictional, deliberately small HardSpec project: a waterproof enclosure for a sensor PCB, connected by a single cable through a cable gland. All names, values and dates are invented for illustration; they are internally consistent and pass `tools/hardspec_check.py`, which reports three known gaps: one open assumption, one part without a checked connection, one part not released.
 
 ```
 python3 ../../tools/hardspec_check.py .
@@ -12,6 +12,10 @@ python3 ../../tools/hardspec_check.py .
 | [hardspec.toml](hardspec.toml) | prefixes and paths for the checker |
 | [requirements.md](requirements.md) | 10 requirements on two levels (S, SS) |
 | [verification-plan.md](verification-plan.md) | 5 verifications |
+| [assumptions.md](assumptions.md) | two assumptions, one still open |
+| [releases.md](releases.md) | body and lid released, PCB not yet |
+| [cad/connections.json](cad/connections.json) | parts and checked connections, as a model script would write them |
+| [open-connections.md](open-connections.md) | the cable, whose clamping is not checked yet |
 | [open-points.md](open-points.md) | open points OP-01 to OP-03 |
 | [decisions/](decisions/) | ADR-001 (superseded), ADR-002, ADR-003 |
 | [interfaces/](interfaces/README.md) | IF-01 (mechanical, v1.1), IF-02 (electrical, v2.0) |

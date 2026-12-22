@@ -9,6 +9,7 @@ IDs are short, stable and unique within the project. Prefixes are configurable p
 | Requirement, system level | REQ-NN | REQ-05 | A-NN (Anforderung) | next free two-digit number |
 | Requirement, derived | REQ-NN.m, REQ-NN.m.k | REQ-05.1.1 | A-05.1.1 | dot ID below the parent |
 | Verification | VER-NN | VER-12 | P-NN (Prüfung) | next free number |
+| Assumption | ASM-NN | ASM-03 | AN-NN (Annahme) | next free number |
 | Decision | ADR-NNN | ADR-031 | ADR-NNN | three digits, consecutive |
 | Interface | IF-NN, version x.y | IF-06 v1.2 | IF-NN | two digits |
 | Function | F-n, F-n.m, F-n.m.k | F-3.2 | F-3.2 | no leading zero, at most three levels |
@@ -68,4 +69,4 @@ flowchart LR
 
 ## Automated check
 
-`tools/hardspec_check.py` checks the mechanical part of these rules: duplicate IDs, missing verifications, unknown parents and verifications, allowed levels and confidence levels, ADR numbering and status, interface version and change history. It reports two-way mismatches between requirements and verifications, requirements missing from the function structure and interface index mismatches as warnings. Run it before every commit that touches the artifacts and at every gate.
+`tools/hardspec_check.py` checks the mechanical part of these rules: duplicate IDs, missing verifications, unknown parents and verifications, allowed levels and confidence levels, ADR numbering and status, interface version and change history, status against results, counter-tests, part connections, assumptions and releases. Known gaps are listed as INFO and do not fail the check. It reports two-way mismatches between requirements and verifications, requirements missing from the function structure and interface index mismatches as warnings. Run it before every commit that touches the artifacts and at every gate.

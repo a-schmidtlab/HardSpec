@@ -3,7 +3,8 @@
 <!-- Copy to requirements.md in the project root. Replace <...>. Delete these comments when done.
      Rules: one testable sentence and one value per row; IDs never reused or renumbered;
      every row names a verification ID or has status "open" with an entry in open-points.md;
-     status "met" only when all named verifications have passed. -->
+     status "met in model" needs a passed model check; "verified" needs all named verifications passed,
+     at least one of them not a pure model check. -->
 
 Status <YYYY-MM-DD>. Levels: S system, SS subsystem (codes from `docs/function-structure.md`), C component. Verifications: `verification-plan.md`.
 
@@ -26,7 +27,7 @@ Status <YYYY-MM-DD>. Levels: S system, SS subsystem (codes from `docs/function-s
      Confidence: measured | model | datasheet | assumption | decided | open (qualifiers allowed: "datasheet; position: assumption").
      Method: model | simulation | inspection | test | review, one sentence.
      Verification: VER IDs, comma separated; "–" only with status open.
-     Status: open | in progress | met | rejected. -->
+     Status: open | in progress | met in model | verified | rejected. -->
 
 | ID | Level | Parent | Requirement | Value | Source | Confidence | Method | Verification | Status |
 |---|---|---|---|---|---|---|---|---|---|

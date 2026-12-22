@@ -1,0 +1,52 @@
+{
+  "generated_by": "cad/checks.py (fictional)",
+  "root": "Body",
+  "parts": [
+    "Body",
+    "Cable",
+    "Gland",
+    "Lid",
+    "Lid_screws",
+    "O_ring",
+    "PCB",
+    "PCB_screws"
+  ],
+  "connections": [
+    {
+      "a": "Lid_screws",
+      "b": "Body",
+      "check": "4 x M3 in inserts, engagement 5 mm",
+      "ok": true
+    },
+    {
+      "a": "Lid_screws",
+      "b": "Lid",
+      "check": "head contact, 4 x",
+      "ok": true
+    },
+    {
+      "a": "O_ring",
+      "b": "Body",
+      "check": "in groove, compression 24 %",
+      "ok": true
+    },
+    {
+      "a": "PCB_screws",
+      "b": "Body",
+      "check": "2 x M2.5 in inserts, engagement 4 mm",
+      "ok": true
+    },
+    {
+      "a": "PCB_screws",
+      "b": "PCB",
+      "check": "head contact, 2 x",
+      "ok": true
+    },
+    {
+      "a": "Gland",
+      "b": "Body",
+      "check": "M12 x 1.5, engagement 8 mm",
+      "ok": true
+    }
+  ]
+}

@@ -12,6 +12,9 @@
 | `requirements.md` | requirements <REQ>-NN with level (S / SS / C) and parent ID; value, source, confidence, verification ID, status |
 | `verification-plan.md` | verifications <VER>-NN with requirement IDs, method, criterion, result |
 | `open-points.md` | open points <OP>-NN |
+| `assumptions.md` | critical assumptions ASM-NN: who checks, when, what fails if wrong |
+| `releases.md` | manufacturing releases, three questions per part |
+| `<cad>/connections.json`, `open-connections.md` | generated part list with checked connections; parts still without one |
 | `decisions/ADR-NNN-short-title.md` | one file per decision; never edited, only superseded |
 | `interfaces/IF-NN-short-title.md` | one file per interface, version x.y; index and version rule in `interfaces/README.md` |
 | `docs/function-structure.md` | main function, function tree F-n, allocation, subsystems, architecture diagram, N² matrix |
@@ -37,6 +40,11 @@
 11. **The verdict comes from check scripts (exit code),** never from an assessment. Specifications and check scripts are frozen after G1; changes only with an ADR and in a separate commit.
 12. **Run `python3 tools/hardspec_check.py .`** before committing changes to the artifacts.
 13. **Agents do not decide open points and do not place orders.**
+14. **Completeness comes from the model:** every part hangs on a checked connection or is listed in `open-connections.md`; the list only shrinks.
+15. **Counter-test:** every check has found a fault built in on purpose, named in the verification plan. A script reports missing parts as an error.
+16. **`met in model` and `verified` are separate.** `verified` only with passed verifications beyond the model.
+17. **Critical assumptions** are in `assumptions.md` with who checks them, when, and what fails if they are wrong.
+18. **Release before manufacturing:** <owner> answers per part: What holds it? How does it get in? What gives way? Agents leave the answers empty.
 
 ## Units and coordinates
 

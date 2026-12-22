@@ -15,7 +15,7 @@
 | Function structure and architecture | `docs/function-structure.md` | 2026-03-14 |
 | Interfaces | `interfaces/IF-01` 1.1, `interfaces/IF-02` 2.0 | valid |
 | Decisions | `decisions/ADR-001` … `ADR-003` | |
-| Checker | `python3 tools/hardspec_check.py .` | PASS, 0 errors, 0 warnings |
+| Checker | `python3 tools/hardspec_check.py .` | PASS, 0 errors, 0 warnings, 3 known gaps |
 
 ## Checklist (all gates)
 
@@ -25,6 +25,7 @@
 - [x] Every requirement allocated to a leaf function or listed as a gap
 - [ ] Every edge of the architecture has an interface document → condition C1
 - [x] All decisions since the last gate recorded as ADR
+- [x] Known gaps of the checker read out: ASM-01 (due G4), cable clamping (C1), PCB not released
 - [x] Open points current with owner
 - [x] Latest model check result recorded (VER-01, commit 3f2a9c1)
 - [x] Working tree clean, tag set

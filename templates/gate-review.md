@@ -19,7 +19,7 @@
 | Function structure and architecture | `docs/function-structure.md` | |
 | Interfaces | `interfaces/IF-*.md` | version per IF |
 | Decisions | `decisions/` | ADR-001 … ADR-NNN |
-| Checker | `python3 tools/hardspec_check.py .` | <PASS/FAIL, errors, warnings> |
+| Checker | `python3 tools/hardspec_check.py .` | <PASS/FAIL, errors, warnings, known gaps> |
 
 ## Checklist (all gates)
 
@@ -30,6 +30,8 @@
 - [ ] Every edge of the architecture has an interface document; versions and index current; change history with REQ ID or ADR
 - [ ] All decisions since the last gate recorded as ADR
 - [ ] Open points current, with owners
+- [ ] Known gaps of the checker read out one by one: open counter-tests, parts without a checked connection, open assumptions, parts not released
+- [ ] Every part to be manufactured released by the responsible person (three questions, G3 and before any earlier print or machining)
 - [ ] Latest key figures of the model or design recorded
 - [ ] Working tree clean, annotated tag set
 

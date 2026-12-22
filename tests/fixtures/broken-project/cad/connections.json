@@ -1,0 +1,40 @@
+{
+  "root": "Body",
+  "parts": [
+    "Body",
+    "Lid",
+    "Cable",
+    "Carrier",
+    "Carrier_ring",
+    "Plate"
+  ],
+  "connections": [
+    {
+      "a": "Lid",
+      "b": "Body",
+      "check": "4 x M3",
+      "ok": true
+    },
+    {
+      "a": "Carrier",
+      "b": "Carrier_ring",
+      "check": "glued",
+      "ok": true
+    },
+    {
+      "a": "Plate",
+      "b": "Body",
+      "check": "butt joint",
+      "ok": false
+    },
+    {
+      "a": "Lid",
+      "b": "Hinge",
+      "check": "pin",
+      "ok": true
+    }
+  ],
+  "sources": {
+    "requirements.md": "0"
+  }
+}
