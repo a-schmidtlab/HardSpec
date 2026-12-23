@@ -1,6 +1,6 @@
 ---
 name: hardspec
-description: Create or update HardSpec artifacts in a hardware project (mechanics, electronics, mechatronics) - requirement with level S/SS/C and parent ID, function, interface (IF) with version, decision record (ADR), design change with checks and key figures, verification and test report, gate review, FMEA row, assembly step, critical assumption, part connections, release of a part for printing or machining, sub-agent brief, consistency status, or a new project skeleton. Use whenever a requirement, decision, interface value, design change or test result is to be entered in a project that follows HardSpec, or when the user asks for /hardspec.
+description: Create or update HardSpec artifacts in a hardware project (mechanics, electronics, mechatronics) - requirement with level S/SS/C and parent ID, function, interface (IF) with version, decision record (ADR), design change with checks and key figures, verification and test report, gate review, FMEA row, assembly step, critical assumption, part connections, design rules for parts, release of a part for printing or machining, sub-agent brief, consistency status, or a new project skeleton. Use whenever a requirement, decision, interface value, design change or test result is to be entered in a project that follows HardSpec, or when the user asks for /hardspec.
 ---
 
 # /hardspec <command> [arguments]
@@ -27,18 +27,19 @@ Defaults if the project does not say otherwise:
 | Open points | `open-points.md`, OP-NN |
 | Assumptions | `assumptions.md`, ASM-NN |
 | Releases | `releases.md` |
+| Design rules | `design-rules.md`, DR-NN |
 | Connections | generated JSON (`paths.connections`), gaps in `open-connections.md` |
 | Gate reviews | `docs/gate-<name>-YYYY-MM.md` |
 | Checker | `python3 tools/hardspec_check.py .` (or the path where the project keeps it) |
 
 Below, paths and prefixes are the defaults; substitute the project's own. Write in the project's language. Never edit generated files (exports, reports from scripts) by hand.
 
-Commands: `init`, `requirement`, `function`, `interface`, `decision`, `change`, `verification`, `gate`, `assumption`, `release`, `fmea`, `assembly`, `status`, `brief`.
+Commands: `init`, `requirement`, `function`, `interface`, `decision`, `change`, `verification`, `gate`, `assumption`, `release`, `design-rules`, `fmea`, `assembly`, `status`, `brief`.
 
 ## init  "/hardspec init [project name]"
 
 1. Ask for (or take from the conversation): product in one sentence, domains (mechanical, PCB, harness, firmware), language, ID prefixes, units, coordinate system, owner role.
-2. Create the layout from the project's `CLAUDE.md` or the defaults: `requirements.md`, `verification-plan.md`, `open-points.md`, `assumptions.md`, `releases.md`, `open-connections.md` (if there is a parts model), `decisions/README.md`, `interfaces/README.md`, `docs/function-structure.md`, `docs/fmea.md`, `tests/`, `bom/`, `assembly/`, plus domain folders.
+2. Create the layout from the project's `CLAUDE.md` or the defaults: `requirements.md`, `verification-plan.md`, `open-points.md`, `assumptions.md`, `releases.md`, `design-rules.md` (if there are mechanical parts), `open-connections.md` (if there is a parts model), `decisions/README.md`, `interfaces/README.md`, `docs/function-structure.md`, `docs/fmea.md`, `tests/`, `bom/`, `assembly/`, plus domain folders.
 3. Fill each file from the matching template with the project name and today's date; leave tables with one placeholder row.
 4. Write `CLAUDE.md` from `templates/CLAUDE.md` (if none exists) and `hardspec.toml` with the chosen prefixes and paths.
 5. Copy `hardspec_check.py` into `tools/` if the user wants it in the project; run it.
@@ -88,6 +89,7 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 3. Save the current key figures.
 4. Change only the sources (parameters with source and REQ ID in the comment; part files; schematic; YAML).
 5. Run the project's checks (model key figures and collisions; connection export: every new part has a checked connection; ERC, netlist rules, simulation, DRC; harness check). Pass or fail by exit code. At most 10 attempts per failing check, then report.
+5a. Check new and changed parts against `design-rules.md` (`design-rules`).
 6. Compare key figures; name deviations above the project threshold; justify deteriorations.
 7. Render and inspect images where geometry changed (hide covers, extreme positions); answer a prepared question list.
 8. Update interfaces and the other side; record key figures in the project's log.
@@ -124,6 +126,14 @@ Procedure for every change to design sources (CAD, schematic, layout, harness, s
 3. An answer that contradicts the model, or a missing answer, is a finding: no release, open point instead.
 4. A part changed after its release goes back to `open`.
 5. Commit: `Release <part> <model state>`.
+
+## design-rules  "/hardspec design-rules [part | all]"
+
+1. No `design-rules.md` yet: create it from `templates/design-rules.md`; propose project values with confidence, leave decisions on them to the responsible person.
+2. Check the part, or all parts not yet made, against each rule: run the script, or answer the inspection question from an image. Name rules that were not checked; never count them as passed.
+3. Violation: change the part (`change`), or enter an exception with a reason, or create an open point. A violation that affects a function also needs a requirement with a verification.
+4. Parts already made are changed only if the violation matters for their function.
+5. Commit: `Design rules <part>: <result> (DR-NN)`.
 
 ## fmea  "/hardspec fmea <failure mode>"
 

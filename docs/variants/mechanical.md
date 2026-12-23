@@ -31,6 +31,10 @@ Rules:
 4. Changes go into `params.py` (dimensions) or part files (geometry), never into exports.
 5. Check which interfaces the change touches (N² matrix) before making it.
 
+## Design rules
+
+Edges, lead-in chamfers, printability, machinability, assembly and part marking are covered by the catalogue in [../design-rules.md](../design-rules.md). Put the project values into `params.py` with the rule ID in the comment, so that the assembly script can check them.
+
 ## Simulation
 
 | Question | Tool examples | When |

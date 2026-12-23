@@ -150,6 +150,7 @@ Each artifact is a Markdown file (or YAML for machine-readable sources) in the p
 | `verification-plan.md` | how each requirement is shown to be met; method, criterion, result | VER-NN |
 | `assumptions.md` | critical assumptions: who checks, when, what fails if wrong | ASM-NN |
 | `releases.md` | manufacturing releases by the responsible person, three questions per part | part name |
+| `design-rules.md` | workmanship rules for parts with project values, checks and exceptions | DR-NN |
 | `open-connections.md` | parts of the model without a checked connection (the connections themselves are exported by the model script) | part name |
 | `tests/VER-NN-YYYY-MM-DD.md` | test report: item, setup, measurements, result | VER ID + date |
 | `decisions/ADR-NNN-short-title.md` | one decision: context, options, decision, rationale, consequences | ADR-NNN |
@@ -308,6 +309,7 @@ cp ../HardSpec/templates/verification-plan.md  verification-plan.md
 cp ../HardSpec/templates/open-points.md        open-points.md
 cp ../HardSpec/templates/assumptions.md        assumptions.md
 cp ../HardSpec/templates/releases.md           releases.md
+cp ../HardSpec/templates/design-rules.md       design-rules.md       # mechanical parts
 cp ../HardSpec/templates/open-connections.md   open-connections.md   # only with a parts model
 cp ../HardSpec/templates/interfaces-index.md   interfaces/README.md
 cp ../HardSpec/templates/function-structure.md docs/function-structure.md
@@ -398,6 +400,7 @@ HardSpec/
 │   ├── interfaces.md
 │   ├── decisions.md
 │   ├── verification.md
+│   ├── design-rules.md
 │   ├── gates.md
 │   ├── fmea.md
 │   ├── ai-agents.md
@@ -431,6 +434,7 @@ my-project/
 ├── open-points.md
 ├── assumptions.md
 ├── releases.md
+├── design-rules.md             workmanship rules with project values
 ├── open-connections.md         parts without a checked connection
 ├── decisions/                  ADR-NNN-short-title.md, README.md (index)
 ├── interfaces/                 IF-NN-short-title.md, README.md (index, version rule)

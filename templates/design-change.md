@@ -10,6 +10,7 @@
 3. Save the current key figures (or take them from the key-figure log).
 4. Change only the sources (parameters, part files, schematic, YAML); never generated exports.
 5. Run the checks (model key figures, collisions, connections of all parts, ERC/DRC, harness check, simulation). Pass/fail by exit code.
+   Check new and changed parts against `design-rules.md`; exceptions with a reason.
 6. Compare key figures; name deviations above the threshold; justify deteriorations.
 7. Update interface documents (version, change history) and the other side.
 8. Run `tools/hardspec_check.py`.

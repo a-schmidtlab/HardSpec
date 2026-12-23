@@ -14,6 +14,7 @@
 | `open-points.md` | open points <OP>-NN |
 | `assumptions.md` | critical assumptions ASM-NN: who checks, when, what fails if wrong |
 | `releases.md` | manufacturing releases, three questions per part |
+| `design-rules.md` | design rules DR-NN with project values, checks and exceptions |
 | `<cad>/connections.json`, `open-connections.md` | generated part list with checked connections; parts still without one |
 | `decisions/ADR-NNN-short-title.md` | one file per decision; never edited, only superseded |
 | `interfaces/IF-NN-short-title.md` | one file per interface, version x.y; index and version rule in `interfaces/README.md` |
@@ -45,6 +46,7 @@
 16. **`met in model` and `verified` are separate.** `verified` only with passed verifications beyond the model.
 17. **Critical assumptions** are in `assumptions.md` with who checks them, when, and what fails if they are wrong.
 18. **Release before manufacturing:** <owner> answers per part: What holds it? How does it get in? What gives way? Agents leave the answers empty.
+19. **Design rules** in `design-rules.md` apply to every part not yet made; exceptions are listed there with a reason.
 
 ## Units and coordinates
 

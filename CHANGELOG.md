@@ -2,6 +2,14 @@
 
 All notable changes to this repository are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Design rules for parts: catalogue `docs/design-rules.md` (DR-01 to DR-23: edges and lead-ins, printed and machined parts, assembly, wet use, marking) with reasons, checks and sources; template `design-rules.md` for project values and exceptions; skill command `design-rules`; steps in the design-change, gate-review and agent-brief templates.
+
+The checker is unchanged; it does not read `design-rules.md` yet.
+
 ## [0.2.0] - 2026-12-22
 
 Five rules added after a design review found a main joint missing although all checks were green.

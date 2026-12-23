@@ -31,6 +31,7 @@
 - [ ] All decisions since the last gate recorded as ADR
 - [ ] Open points current, with owners
 - [ ] Known gaps of the checker read out one by one: open counter-tests, parts without a checked connection, open assumptions, parts not released
+- [ ] Every part to be manufactured checked against `design-rules.md`; exceptions with a reason, violations as open points
 - [ ] Every part to be manufactured released by the responsible person (three questions, G3 and before any earlier print or machining)
 - [ ] Latest key figures of the model or design recorded
 - [ ] Working tree clean, annotated tag set

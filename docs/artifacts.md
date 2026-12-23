@@ -8,6 +8,7 @@ Every HardSpec artifact is a plain-text file in the project repository. This pag
 | Verification plan | `verification-plan.md` | VER-NN | [verification-plan.md](../templates/verification-plan.md) |
 | Assumptions | `assumptions.md` | ASM-NN | [assumptions.md](../templates/assumptions.md) |
 | Releases | `releases.md` | part name | [releases.md](../templates/releases.md) |
+| Design rules | `design-rules.md` | DR-NN | [design-rules.md](../templates/design-rules.md) |
 | Connections | generated JSON; gaps in `open-connections.md` | part name | [open-connections.md](../templates/open-connections.md) |
 | Test report | `tests/VER-NN-YYYY-MM-DD.md` | VER-NN + date | [test-report.md](../templates/test-report.md) |
 | Decision record | `decisions/ADR-NNN-short-title.md` | ADR-NNN | [adr.md](../templates/adr.md) |
@@ -61,6 +62,12 @@ Every HardSpec artifact is a plain-text file in the project repository. This pag
 **Purpose.** The responsible person's release for printing, machining or ordering a part.
 
 **Mandatory columns.** Part, Model state, What holds it?, How does it get in?, What gives way?, Released by, Date, Status (open / released / withdrawn). The answers are the person's own; a changed part needs a new release.
+
+## Design rules (`design-rules.md`)
+
+**Purpose.** Workmanship rules for parts that no requirement states: edges, lead-ins, printability, assembly, marking. Catalogue with reasons and sources: [design-rules.md](design-rules.md).
+
+**Mandatory columns.** ID, Rule, Project value, Confidence, Check (script or inspection question), Exceptions (part and reason), State (open / checked / violated). A rule without a check is deleted. A violated rule gets an open point.
 
 ## Connections (generated, `open-connections.md`)
 

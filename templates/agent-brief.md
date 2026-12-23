@@ -28,6 +28,7 @@ References: <REQ IDs>, <ADRs>, <IF IDs with version>. Project rules: `<path>/CLA
 Manufacturing: <process, build volume, minimum wall, no supports on sealing faces, machining limits>.
 Standard parts: <bearings, fasteners, connectors to use>.
 Clearances: <minimum gaps>.
+Design rules: <DR IDs from `design-rules.md` that apply, with values>.
 
 ## 5. Files
 
